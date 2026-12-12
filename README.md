@@ -39,51 +39,12 @@ By combining human insight with artificial intelligence, machine learning, and d
 
 ---
 
-## Pages & Features
-
-| Route | Description |
-| :--- | :--- |
-| `/` | Hero, client marquee, About intro, Core Services, Advanced IT Domains, animated Stats Band, Our Aspiration, 4-step Recruitment Process, Client Testimonials carousel, and Appointment CTA |
-| `/about` | Company story, Trusted Partner highlights, *What Sets Us Apart* pillars, and Group Companies network |
-| `/services` | Full HR service suite, *Why Partner with Brainhunter?* metrics, and consultation CTA |
-| `/bh-app` | Brainhunter mobile platform showcase with Job Seeker and Employer features |
-| `/partnership` | Technical interview services, partnership benefits, service regions, staffing models, and Web3Forms enquiry form |
-| `/blog` | Expandable HR, GCC hiring, C2C, payroll, compliance, and AI recruitment insights |
-| `/contact` | Direct phone/email/address cards, Web3Forms contact form, and embedded Google Maps location |
-
----
-
 ## Tech Stack
 
 - **Frontend:** React 18, React Router v6, Vite 5
 - **Icons:** Lucide React
 - **Forms:** Web3Forms API (`EnquiryForm`)
 - **Styling:** Custom responsive CSS (`src/index.css`) with mobile slide-out drawer navigation and GPU-accelerated scroll/hover animations (`src/components/common/Motion.jsx`)
-
----
-
-## Run Locally
-
-```bash
-npm install
-npm run dev
-```
-
-Build for production:
-
-```bash
-npm run build
-npm run preview
-```
-
----
-
-## Deploy on Vercel
-
-1. Push this repository to GitHub (`node_modules` and `dist` are git-ignored).
-2. Import the repository in **Vercel → Add New → Project**.
-3. Framework Preset: **Vite** · Build Command: `npm run build` · Output Directory: `dist`.
-4. `vercel.json` handles SPA rewrites so direct visits or refreshes on routes like `/about` and `/services` resolve cleanly.
 
 ---
 
