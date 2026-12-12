@@ -1,7 +1,7 @@
 import { Smartphone, Download } from 'lucide-react'
 import { Card, Tag } from '../components/common/Bits.jsx'
 import { Reveal, SplitWords } from '../components/common/Motion.jsx'
-import { jobSeekerFeatures, employerFeatures } from '../data/content.js'
+import { jobSeekerFeatures, employerFeatures, PLAY_STORE_URL, APP_STORE_URL } from '../data/content.js'
 
 const PlayStoreIcon = () => (
   <svg width="20" height="20" viewBox="0 0 640 640" fill="currentColor" aria-hidden="true">
@@ -21,7 +21,7 @@ export default function BHApp() {
       <div><Reveal variant="down" immediate delay={20}><Tag dark><Smartphone size={13} /> Brainhunter App</Tag></Reveal>
         <SplitWords immediate lines={[[['AI-Powered Hiring &', false]], [['Job Platform', true]]]} />
         <Reveal variant="blur" immediate delay={200}><p>Hire smarter and get hired faster with Brainhunter&apos;s AI-powered platform that connects real talent with real opportunities and ensures authentic identity verification.</p></Reveal>
-        <Reveal variant="up" immediate delay={280}><div className="row"><a className="store" href="#play"><PlayStoreIcon /><span><small>GET IT ON</small>Google Play</span></a><a className="store" href="#ios"><AppleStoreIcon /><span><small>Download on the</small>App Store</span></a></div></Reveal></div>
+        <Reveal variant="up" immediate delay={280}><div className="row"><a className="store" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer"><PlayStoreIcon /><span><small>GET IT ON</small>Google Play</span></a><a className="store" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer"><AppleStoreIcon /><span><small>Download on the</small>App Store</span></a></div></Reveal></div>
       <Reveal variant="scale" immediate delay={140} className="phone-mockup"><img src="/assets/mockup.png" alt="Brainhunter App Mockup" /></Reveal>
       {/* Temporary kept aside:
       <Reveal variant="scale" immediate delay={140} className="phone"><div className="screen"><img src="/assets/home-screen-bh-app.jpg" alt="Brainhunter App Screen" /></div></Reveal>
@@ -47,8 +47,8 @@ export default function BHApp() {
       <Reveal variant="up"><h2>Start Hiring Smarter with Brainhunter</h2></Reveal>
       <Reveal variant="blur" delay={90}><p>Experience the future of hiring with the Brainhunter App—AI-driven job discovery, secure candidate verification, smart matching, and seamless recruitment in one platform.</p></Reveal>
       <Reveal variant="scale" delay={160}><div className="app-cta-btns">
-        <a href="#play" className="btn btn-navy"><Download size={16} /> Google Play</a>
-        <a href="#ios" className="btn btn-white-dark"><Download size={16} /> App Store</a>
+        <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="btn btn-navy"><Download size={16} /> Google Play</a>
+        <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className="btn btn-white-dark"><Download size={16} /> App Store</a>
       </div></Reveal>
     </div></section>
   </>)

@@ -1,6 +1,8 @@
 export const nav = [['Home','/'],['About','/about'],['Services','/services'],['BH App','/bh-app'],['Partnership','/partnership'],['Blog','/blog'],['Contact Us','/contact']]
 export const clients = [['highbar.png','Highbar Technocrat'],['eureka.png','Eureka Forbes'],['sony.png','Sony'],['oracle.png','Oracle'],['techmahindra.png','Tech Mahindra'],['infosys.png','Infosys'],['wipro.png','Wipro'],['accenture.png','Accenture'],['bajaj.jpg','Bajaj Life']]
 export const PORTAL_URL = 'https://portal.brainhunter.in/'
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.candidate.brainhunter&hl=en_IN'
+export const APP_STORE_URL = 'https://apps.apple.com/us/app/bhrecruitment/id6741138324'
 export const socials = [
  ['LINKEDIN','https://www.linkedin.com/company/brainhunter-recruiting/'],
  ['INSTAGRAM','https://www.instagram.com/brainhunter.in'],
