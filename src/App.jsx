@@ -13,6 +13,7 @@ import BHApp from './pages/BHApp.jsx'
 import Partnership from './pages/Partnership.jsx'
 import Blog from './pages/Blog.jsx'
 import Contact from './pages/Contact.jsx'
+import { SEO_ROUTE_MAP } from './data/seoRoutes.js'
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger)
@@ -88,6 +89,17 @@ export default function App() {
   useEffect(() => {
     const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
     const canonicalHref = `https://brainhunter.in${cleanPath}`
+    const meta = SEO_ROUTE_MAP[cleanPath] || SEO_ROUTE_MAP['/']
+    document.title = meta.title
+
+    let descTag = document.querySelector('meta[name="description"]')
+    if (!descTag) {
+      descTag = document.createElement('meta')
+      descTag.setAttribute('name', 'description')
+      document.head.appendChild(descTag)
+    }
+    descTag.setAttribute('content', meta.description)
+
     let link = document.querySelector('link[rel="canonical"]')
     if (!link) {
       link = document.createElement('link')
