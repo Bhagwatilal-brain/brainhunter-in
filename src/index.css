@@ -166,9 +166,23 @@ em {
   padding: 8px 24px
 }
 
+.brand {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
 .brand img {
   height: 36px;
-  width: auto
+  width: auto;
+  display: block;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
 }
 
 .links {

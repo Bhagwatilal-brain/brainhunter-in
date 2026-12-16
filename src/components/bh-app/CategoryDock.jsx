@@ -90,19 +90,21 @@ export default function CategoryDock() {
 
   return (
     <section className="bh-sec bh-cat-sec" aria-labelledby="bh-cat-heading">
-      <svg className="bh-cat-swoosh" viewBox="0 0 1440 520" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="bhCatWave" x1="0%" y1="40%" x2="100%" y2="55%">
-            <stop offset="0%" stopColor="#FFF0E5" stopOpacity="0.95" />
-            <stop offset="55%" stopColor="#FCE8D5" stopOpacity="0.62" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.05" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M-40 315 C240 205 560 225 890 155 C1150 100 1320 45 1480 20 V350 C1230 330 980 390 660 445 C360 495 140 480 -40 460 Z"
-          fill="url(#bhCatWave)"
-        />
-      </svg>
+      <div className="bh-cat-swoosh-wrap" aria-hidden="true">
+        <svg className="bh-cat-swoosh" viewBox="0 0 1440 520" preserveAspectRatio="none" fill="none">
+          <defs>
+            <linearGradient id="bhCatWave" x1="0%" y1="40%" x2="100%" y2="55%">
+              <stop offset="0%" stopColor="#FFF0E5" stopOpacity="0.95" />
+              <stop offset="55%" stopColor="#FCE8D5" stopOpacity="0.62" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.05" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-40 315 C240 205 560 225 890 155 C1150 100 1320 45 1480 20 V350 C1230 330 980 390 660 445 C360 495 140 480 -40 460 Z"
+            fill="url(#bhCatWave)"
+          />
+        </svg>
+      </div>
       <div className="container c bh-cat-head">
         <h2 id="bh-cat-heading" className="bh-h2">
           <em>Explore Job</em> Categories

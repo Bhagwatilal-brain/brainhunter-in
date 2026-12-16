@@ -445,7 +445,6 @@ export default function BHApp() {
                   width={1080}
                   height={2264}
                   decoding="async"
-                  onLoad={() => ScrollTrigger.refresh()}
                   className="bh-phone-shot"
                 />
               </IPhoneMockup>

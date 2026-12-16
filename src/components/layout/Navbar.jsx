@@ -70,7 +70,7 @@ export default function Navbar() {
   return (<>
     <header className={navCls}>
       <div className="nav-in">
-        <Link to="/" className="brand"><img src="/assets/logo.jpg" alt="Brainhunter" /></Link>
+        <Link to="/" className="brand"><img src="/assets/brainhunter-logo.png" alt="Brainhunter" /></Link>
         <nav className="links">
           {nav.map(([t, to]) => (
             <NavLink key={to} to={to} end={to === '/'}
@@ -87,7 +87,7 @@ export default function Navbar() {
     <div className={open ? 'drawer-bg open' : 'drawer-bg'} onClick={() => setOpen(false)} aria-hidden="true" />
     <button className={open ? 'drawer-x open' : 'drawer-x'} onClick={() => setOpen(false)} aria-label="Close menu"><X size={24} /></button>
     <aside className={open ? 'drawer open' : 'drawer'} aria-label="Mobile navigation">
-      <Link to="/" className="brand drawer-brand" onClick={() => setOpen(false)}><img src="/assets/logo.jpg" alt="Brainhunter" /></Link>
+      <Link to="/" className="brand drawer-brand" onClick={() => setOpen(false)}><img src="/assets/brainhunter-logo.png" alt="Brainhunter" /></Link>
       <nav className="drawer-links">
         {nav.map(([t, to]) => (
           <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)}

@@ -28,36 +28,42 @@ export default function OnePlaceSteps() {
     })
   }, [])
 
-  // Responsive pinned phone showcase with coordinated 4-step transitions & vertical rail
+  // Responsive pinned phone showcase: desktop (>=1024px) unchanged; mobile/tablet uses stable toolbar-safe native pin
   useEffect(() => {
     const stage = stageRef.current
     if (!stage || typeof window === 'undefined') return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) return
 
-    const ctx = gsap.context(() => {
-      const navEl = document.querySelector('header.nav')
-      const getNavH = () => (navEl ? navEl.offsetHeight : 60)
-      const syncNavVar = () => {
-        stage.style.setProperty('--nav-h', `${getNavH()}px`)
-      }
-      syncNavVar()
+    const navEl = document.querySelector('header.nav')
+    const getNavH = () => (navEl ? navEl.offsetHeight : 60)
+    const syncNavVar = () => {
+      stage.style.setProperty('--nav-h', `${getNavH()}px`)
+    }
 
-      const getSlotY = (idx) => {
-        const slot = slotRefs.current[idx]
-        const cap = capsuleRef.current
-        if (!slot || !cap) return idx * 48
-        return Math.round(slot.offsetTop + slot.offsetHeight / 2 - cap.offsetHeight / 2)
-      }
+    const getSlotY = (idx) => {
+      const slot = slotRefs.current[idx]
+      const cap = capsuleRef.current
+      if (!slot || !cap) return idx * 48
+      return Math.round(slot.offsetTop + slot.offsetHeight / 2 - cap.offsetHeight / 2)
+    }
 
-      // Initial step 0 visible; steps 1..3 hidden
+    const resetStepsVisuals = () => {
       screenRefs.current.forEach((el, i) => {
         if (el) gsap.set(el, { opacity: i === 0 ? 1 : 0, y: i === 0 ? 0 : 10 })
       })
       copyRefs.current.forEach((el, i) => {
         if (el) gsap.set(el, { opacity: i === 0 ? 1 : 0, y: i === 0 ? 0 : 10 })
       })
-      gsap.set(capsuleRef.current, { y: () => getSlotY(0) })
+      if (capsuleRef.current) gsap.set(capsuleRef.current, { y: () => getSlotY(0) })
+    }
+
+    const mm = gsap.matchMedia()
+
+    // Desktop (>= 1024px): preserve exact existing showcase behavior
+    mm.add('(min-width: 1024px)', () => {
+      syncNavVar()
+      resetStepsVisuals()
 
       let lastIdx = 0
       const updateActiveIcon = (p) => {
@@ -73,8 +79,7 @@ export default function OnePlaceSteps() {
         scrollTrigger: {
           trigger: stage,
           start: () => `top ${getNavH()}px`,
-          end: () =>
-            `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 2.1 : 2.75))}`,
+          end: () => `+=${Math.round(window.innerHeight * 2.75)}`,
           pin: true,
           pinSpacing: true,
           scrub: 0.5,
@@ -110,10 +115,81 @@ export default function OnePlaceSteps() {
       // 75–95%: Step 4 holds steady | 95–100%: copy exits cleanly before unpin
         .to(copyRefs.current[3], { opacity: 0, y: -8, duration: 0.05 }, 0.95)
         .to({}, { duration: 0.001 }, 1)
-    }, stage)
+
+      return () => {
+        stRef.current = null
+      }
+    })
+
+    // Mobile & Portrait Tablet (< 1024px): stable toolbar-safe native scroll, zero snap, solid Step 4 exit
+    mm.add('(max-width: 1023px)', () => {
+      syncNavVar()
+      resetStepsVisuals()
+
+      // Capture fixed pixel scroll distance once per breakpoint init (immune to dynamic browser address bar changes)
+      const stableNavH = getNavH()
+      const stableBaseH = Math.max(
+        480,
+        stage.clientHeight || document.documentElement.clientHeight || window.innerHeight
+      )
+      const stableTravelDist = Math.round(stableBaseH * 1.95)
+
+      let lastIdx = 0
+      const updateActiveIcon = (p) => {
+        const idx = p < 0.21 ? 0 : p < 0.46 ? 1 : p < 0.71 ? 2 : 3
+        if (idx !== lastIdx) {
+          lastIdx = idx
+          setDeskActiveIdx(idx)
+        }
+      }
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: stage,
+          start: `top ${stableNavH}px`,
+          end: `+=${stableTravelDist}`,
+          pin: true,
+          pinSpacing: true,
+          scrub: true,
+          anticipatePin: 0,
+          invalidateOnRefresh: false,
+          onUpdate: (self) => updateActiveIcon(self.progress),
+        },
+      })
+      stRef.current = tl.scrollTrigger
+
+      // 0–17%: Step 1 | 17–25%: 1 -> 2
+      tl.to(copyRefs.current[0], { opacity: 0, y: -10, duration: 0.025 }, 0.17)
+        .to(screenRefs.current[0], { opacity: 0, y: -8, duration: 0.025 }, 0.185)
+        .to(capsuleRef.current, { y: () => getSlotY(1), duration: 0.045, ease: 'power2.inOut' }, 0.185)
+        .fromTo(screenRefs.current[1], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.205)
+        .fromTo(copyRefs.current[1], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.22)
+
+      // 25–42%: Step 2 | 42–50%: 2 -> 3
+        .to(copyRefs.current[1], { opacity: 0, y: -10, duration: 0.025 }, 0.42)
+        .to(screenRefs.current[1], { opacity: 0, y: -8, duration: 0.025 }, 0.435)
+        .to(capsuleRef.current, { y: () => getSlotY(2), duration: 0.045, ease: 'power2.inOut' }, 0.435)
+        .fromTo(screenRefs.current[2], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.455)
+        .fromTo(copyRefs.current[2], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.47)
+
+      // 50–67%: Step 3 | 67–75%: 3 -> 4
+        .to(copyRefs.current[2], { opacity: 0, y: -10, duration: 0.025 }, 0.67)
+        .to(screenRefs.current[2], { opacity: 0, y: -8, duration: 0.025 }, 0.685)
+        .to(capsuleRef.current, { y: () => getSlotY(3), duration: 0.045, ease: 'power2.inOut' }, 0.685)
+        .fromTo(screenRefs.current[3], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.705)
+        .fromTo(copyRefs.current[3], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.72)
+
+      // 75–100%: Keep Step 4 (Track & Get Help) solid all the way to natural pin release into FAQ
+        .to({}, { duration: 0.28 }, 0.72)
+
+      return () => {
+        stRef.current = null
+      }
+    })
 
     return () => {
-      ctx.revert()
+      mm.revert()
       stRef.current = null
     }
   }, [])
@@ -190,7 +266,7 @@ export default function OnePlaceSteps() {
                       <small>{step.cardSub}</small>
                     </div>
                     <div className="bh-step-mini-shot">
-                      <img src="/assets/home-screen-bh-app.jpg" alt="Brainhunter app view" loading="lazy" />
+                      <img src="/assets/home-screen-bh-app.jpg" alt="Brainhunter app view" />
                     </div>
                   </div>
                 ))}

@@ -16,6 +16,8 @@ import Contact from './pages/Contact.jsx'
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger)
+  // Ignore mobile browser toolbar / address-bar height resizes during active touch scroll
+  ScrollTrigger.config({ ignoreMobileResize: true })
 }
 
 export default function App() {
@@ -28,22 +30,56 @@ export default function App() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) return
 
-    const lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
-    lenisRef.current = lenis
-    window.__bhLenis = lenis
-    lenis.on('scroll', ScrollTrigger.update)
+    const isCoarseTouch =
+      window.matchMedia('(pointer: coarse)').matches ||
+      ('ontouchstart' in window && window.innerWidth < 1024)
 
-    const tick = (time) => lenis.raf(time * 1000)
-    gsap.ticker.add(tick)
-    gsap.ticker.lagSmoothing(0)
+    let lenis = null
+    let tick = null
 
-    const onResize = () => ScrollTrigger.refresh()
+    // Keep native touch scrolling on mobile/tablet; apply Lenis smooth wheel strictly on non-touch desktop
+    if (!isCoarseTouch) {
+      lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
+      lenisRef.current = lenis
+      window.__bhLenis = lenis
+      lenis.on('scroll', ScrollTrigger.update)
+
+      tick = (time) => lenis.raf(time * 1000)
+      gsap.ticker.add(tick)
+      gsap.ticker.lagSmoothing(0)
+    }
+
+    // Refresh ScrollTrigger ONLY on genuine horizontal width changes or orientation changes, never on mobile address-bar height changes
+    let prevW = window.innerWidth
+    let resizeTimer = 0
+    const scheduleRefresh = () => {
+      clearTimeout(resizeTimer)
+      resizeTimer = window.setTimeout(() => ScrollTrigger.refresh(), 180)
+    }
+
+    const onResize = () => {
+      const nextW = window.innerWidth
+      if (Math.abs(nextW - prevW) > 2) {
+        prevW = nextW
+        scheduleRefresh()
+      }
+    }
+
+    const onOrientationChange = () => {
+      prevW = window.innerWidth
+      clearTimeout(resizeTimer)
+      resizeTimer = window.setTimeout(() => ScrollTrigger.refresh(), 260)
+    }
+
     window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('orientationchange', onOrientationChange, { passive: true })
 
     return () => {
+      clearTimeout(resizeTimer)
       window.removeEventListener('resize', onResize)
-      gsap.ticker.remove(tick)
-      lenis.destroy()
+      window.removeEventListener('orientationchange', onOrientationChange)
+      if (tick) gsap.ticker.remove(tick)
+      if (lenis) lenis.destroy()
       lenisRef.current = null
       delete window.__bhLenis
     }

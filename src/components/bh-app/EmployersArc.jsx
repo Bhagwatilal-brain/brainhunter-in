@@ -179,15 +179,6 @@ export default function EmployersArc() {
       )
     }
 
-    // Center active pill inside horizontal mobile bar
-    if (btn && tabsRef.current && window.innerWidth < 768) {
-      const strip = tabsRef.current
-      strip.scrollTo({
-        left: btn.offsetLeft - strip.clientWidth / 2 + btn.offsetWidth / 2,
-        behavior: 'smooth',
-      })
-    }
-
     return () => {
       window.removeEventListener('resize', onResize)
       tl.kill()
