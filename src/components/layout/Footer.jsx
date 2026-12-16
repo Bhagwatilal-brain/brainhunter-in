@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="container fgrid">
         <Reveal variant="up" delay={0}>
-          <img src="/assets/logo.jpg" alt="Brainhunter" height="34" />
+          <span className="footer-logo"><img src="/assets/logo.jpg" alt="Brainhunter" height="34" /></span>
           <p>Brainhunter is a Human Resources organization powered by Artificial Intelligence, with over 21+ years of expertise. Serving India, UAE, Oman, &amp; GCC Region.</p>
         </Reveal>
         <Reveal variant="up" delay={70}><h4>Quick Links</h4>
