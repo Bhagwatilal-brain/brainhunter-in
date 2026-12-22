@@ -25,6 +25,11 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger)
 }
 
+const LONGEST_ROTATING_WORD = ROTATING_WORDS.reduce(
+  (longest, word) => (word.length > longest.length ? word : longest),
+  ''
+)
+
 const ABOUT_WORDS = [
   { text: 'The', accent: false },
   { text: 'Brainhunter App', accent: true },
@@ -70,7 +75,7 @@ export default function BHApp() {
   const bentoBgRef = useRef(null)
   const heroContentRef = useRef(null)
   const rotWordRef = useRef(null)
-  const rotSizerRef = useRef(null)
+  const rotPhraseRef = useRef(null)
   const phoneSlotRef = useRef(null)
   const phoneMotionRef = useRef(null)
   const heroGlowRef = useRef(null)
@@ -105,12 +110,11 @@ export default function BHApp() {
   // Hero rotating phrase GSAP loop (IT Job / Non IT Job / Job in the GCC / Job as a fresher)
   useEffect(() => {
     const wordEl = rotWordRef.current
-    const sizerEl = rotSizerRef.current
-    if (!wordEl || typeof window === 'undefined') return
+    const phraseEl = rotPhraseRef.current
+    if (!wordEl || !phraseEl || typeof window === 'undefined') return
 
     const syncPhrase = (text) => {
-      wordEl.textContent = text
-      if (sizerEl) sizerEl.textContent = text
+      phraseEl.textContent = text
     }
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -693,10 +697,17 @@ export default function BHApp() {
             <span className="bh-title-l1">
               Find Your Next{' '}
               <span className="bh-rot-slot" aria-live="polite">
-                <span ref={rotSizerRef} className="bh-rot-sizer" aria-hidden="true">IT Job</span>
-                <span ref={rotWordRef} className="bh-rot-active">IT Job</span>
+                <span className="bh-rot-sizer" aria-hidden="true">
+                  <span>{LONGEST_ROTATING_WORD}</span>
+                  <span>.</span>
+                </span>
+                <span ref={rotWordRef} className="bh-rot-active">
+                  <span ref={rotPhraseRef} className="bh-rot-phrase">
+                    {ROTATING_WORDS[0]}
+                  </span>
+                  <span className="bh-rot-dot">.</span>
+                </span>
               </span>
-              .
             </span>
             <span className="bh-title-l2">Make Your Next Move.</span>
           </h1>

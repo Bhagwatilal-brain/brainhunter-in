@@ -117,9 +117,10 @@
 
 .bh-rot-slot {
   position: relative;
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: max-content;
   align-items: baseline;
-  justify-content: center;
+  justify-items: start;
   overflow: hidden;
   vertical-align: bottom;
   padding: 0.06em 0;
@@ -127,21 +128,33 @@
 }
 
 .bh-rot-sizer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: baseline;
   visibility: hidden;
   white-space: nowrap;
   font-weight: 700;
+  pointer-events: none;
+  user-select: none;
 }
 
 .bh-rot-active {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  justify-self: start;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  align-items: baseline;
+  justify-content: flex-start;
   font-weight: 700;
-  color: var(--bh-primary);
   white-space: nowrap;
   will-change: transform, opacity;
+}
+
+.bh-rot-phrase {
+  color: var(--bh-primary);
+}
+
+.bh-rot-dot {
+  color: #FFFFFF;
 }
 
 .bh-h-sub {
@@ -2636,7 +2649,7 @@
   }
 
   .bh-h-title {
-    font-size: clamp(20px, 5.1vw, 28px);
+    font-size: clamp(22px, 5.6vw, 28px);
     line-height: 1.28;
     margin-bottom: 14px;
   }
@@ -2977,6 +2990,18 @@
 }
 
 @media (max-width: 540px) {
+  .bh-title-l1 {
+    white-space: normal;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .bh-rot-slot {
+    justify-items: start;
+  }
+
   .bh-bento-flow-grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 11px;
