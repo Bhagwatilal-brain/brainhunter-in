@@ -1,7 +1,8 @@
 export const ROTATING_WORDS = [
-  'Discover',
-  'Verify',
-  'Hire',
+  'IT Job',
+  'Non IT Job',
+  'Job in the GCC',
+  'Job as a fresher',
 ]
 
 export const HERO_ONBOARDING_SCREENS = [

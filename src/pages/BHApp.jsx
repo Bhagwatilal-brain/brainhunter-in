@@ -70,6 +70,7 @@ export default function BHApp() {
   const bentoBgRef = useRef(null)
   const heroContentRef = useRef(null)
   const rotWordRef = useRef(null)
+  const rotSizerRef = useRef(null)
   const phoneSlotRef = useRef(null)
   const phoneMotionRef = useRef(null)
   const heroGlowRef = useRef(null)
@@ -101,17 +102,24 @@ export default function BHApp() {
     bentoFlowRefs.current[id] = el
   }, [])
 
-  // Hero rotating word GSAP loop (Discover / Verify / Hire), paused when tab is hidden or copy invisible
+  // Hero rotating phrase GSAP loop (IT Job / Non IT Job / Job in the GCC / Job as a fresher)
   useEffect(() => {
     const wordEl = rotWordRef.current
+    const sizerEl = rotSizerRef.current
     if (!wordEl || typeof window === 'undefined') return
+
+    const syncPhrase = (text) => {
+      wordEl.textContent = text
+      if (sizerEl) sizerEl.textContent = text
+    }
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      wordEl.textContent = ROTATING_WORDS[0]
+      syncPhrase(ROTATING_WORDS[0])
       return
     }
 
     let idx = 0
-    wordEl.textContent = ROTATING_WORDS[0]
+    syncPhrase(ROTATING_WORDS[0])
 
     const wordTl = gsap.timeline({ repeat: -1 })
     wordTlRef.current = wordTl
@@ -127,7 +135,7 @@ export default function BHApp() {
         duration: 0.06,
         onComplete: () => {
           idx = (idx + 1) % ROTATING_WORDS.length
-          wordEl.textContent = ROTATING_WORDS[idx]
+          syncPhrase(ROTATING_WORDS[idx])
         },
       })
 
@@ -682,19 +690,18 @@ export default function BHApp() {
 
         <div ref={heroContentRef} className="bh-hero-content">
           <h1 id="bh-hero-title" className="bh-h-title">
-            <span className="bh-title-l1">Where Talent, Recruiters &amp; Employers Come Together</span>
-            <span className="bh-title-l2">
-              Connect.{' '}
+            <span className="bh-title-l1">
+              Find Your Next{' '}
               <span className="bh-rot-slot" aria-live="polite">
-                <span className="bh-rot-sizer" aria-hidden="true">Discover</span>
-                <span ref={rotWordRef} className="bh-rot-active">Discover</span>
-              </span>{' '}
-              talent—without limits.
+                <span ref={rotSizerRef} className="bh-rot-sizer" aria-hidden="true">IT Job</span>
+                <span ref={rotWordRef} className="bh-rot-active">IT Job</span>
+              </span>
+              . Make Your Next Move.
             </span>
           </h1>
 
           <p className="bh-h-sub">
-            Hire smarter and get hired faster with Brainhunter&apos;s AI-powered platform that connects real talent with real opportunities and ensures authentic identity verification.
+            Explore IT and non-IT jobs across India and the GCC with the Brainhunter Job Search App. From freshers to experienced professionals, discover opportunities that match your skills and career goals.
           </p>
 
           <div className="bh-h-btns">
