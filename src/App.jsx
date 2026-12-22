@@ -139,6 +139,7 @@ export default function App() {
           <Route path="/partnership" element={<Partnership />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<Home />} />
         </Routes>
       </main>
       <Footer />

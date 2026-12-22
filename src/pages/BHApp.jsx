@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import CircularCtaButton from '../components/common/CircularCtaButton.jsx'
+import AppDownloadQr from '../components/common/AppDownloadQr.jsx'
+import { UNIVERSAL_DOWNLOAD_URL } from '../config/appLinks.js'
 import { APP_STORE_URL, PLAY_STORE_URL } from '../data/content.js'
 import { IPhoneMockup } from '../components/bh-app/PhoneMockup.jsx'
 import HeroPhoneCarousel from '../components/bh-app/HeroPhoneCarousel.jsx'
@@ -78,6 +81,7 @@ export default function BHApp() {
   const fanCenterRef = useRef(null)
   const fanLeftRef = useRef(null)
   const fanRightRef = useRef(null)
+  const qrPopupRef = useRef(null)
   const wordTlRef = useRef(null)
   const heroInvisibleRef = useRef(false)
   const bentoLayerRef = useRef(null)
@@ -147,6 +151,25 @@ export default function BHApp() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const ctx = gsap.context(() => {
+      // Floating bottom-right QR popup: visible after crossing the hero section and hidden before footer
+      const footerEl = document.querySelector('footer.footer')
+      if (aboutSecRef.current && qrPopupRef.current) {
+        const setQrVisible = (active) => {
+          if (qrPopupRef.current) {
+            qrPopupRef.current.classList.toggle('is-visible', Boolean(active))
+          }
+        }
+        ScrollTrigger.create({
+          trigger: aboutSecRef.current,
+          start: 'top 88%',
+          endTrigger: footerEl || undefined,
+          end: footerEl ? 'top 94%' : 'max',
+          refreshPriority: -5,
+          onToggle: (self) => setQrVisible(self.isActive),
+          onRefresh: (self) => setQrVisible(self.isActive),
+        })
+      }
+
       if (reduced) {
         gsap.set('.bh-scrub-word', { opacity: 1 })
         return
@@ -861,6 +884,26 @@ export default function BHApp() {
           </div>
         </div>
       </section>
+
+      <Link
+        ref={qrPopupRef}
+        to="/download-app"
+        className="bh-floating-qr"
+        aria-label="Scan QR code to install the Brainhunter app"
+      >
+        <span className="bh-floating-qr-title">
+          Scan QR code to
+          <br />
+          install the app
+        </span>
+        <span className="bh-floating-qr-frame">
+          <AppDownloadQr
+            url={UNIVERSAL_DOWNLOAD_URL}
+            size={116}
+            label="Scan QR code to open https://brainhunter.in/download-app and install the Brainhunter app"
+          />
+        </span>
+      </Link>
     </div>
   )
 }

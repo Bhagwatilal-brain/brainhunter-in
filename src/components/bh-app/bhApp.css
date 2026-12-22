@@ -3076,4 +3076,86 @@
   .bh-step-statement.is-mob-active {
     opacity: 1;
   }
+
+  .bh-floating-qr {
+    transition: opacity 0.15s ease;
+  }
+}
+
+/* =========================================================
+   FLOATING BOTTOM-RIGHT QR POPUP (AFTER HERO -> BEFORE FOOTER)
+   ========================================================= */
+.bh-floating-qr {
+  position: fixed;
+  right: clamp(16px, 2vw, 28px);
+  bottom: clamp(16px, 2.2vw, 26px);
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 172px;
+  padding: 14px 14px 15px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(15, 27, 61, 0.08);
+  box-shadow: 0 18px 44px rgba(15, 27, 61, 0.16), 0 4px 12px rgba(15, 27, 61, 0.06);
+  text-decoration: none;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+}
+
+.bh-floating-qr.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+}
+
+.bh-floating-qr.is-visible:hover {
+  transform: translate3d(0, -3px, 0) scale(1);
+  box-shadow: 0 22px 50px rgba(15, 27, 61, 0.2), 0 6px 16px rgba(232, 101, 15, 0.12);
+}
+
+.bh-floating-qr:focus-visible {
+  outline: 2px solid var(--bh-orange);
+  outline-offset: 3px;
+}
+
+.bh-floating-qr-title {
+  color: #111827;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.28;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+
+.bh-floating-qr-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 27, 61, 0.08);
+  box-shadow: 0 4px 14px rgba(15, 27, 61, 0.07);
+}
+
+.bh-floating-qr-frame svg {
+  display: block;
+  width: 116px;
+  height: 116px;
+}
+
+@media (max-width: 900px) {
+  .bh-floating-qr {
+    display: none;
+  }
 }
