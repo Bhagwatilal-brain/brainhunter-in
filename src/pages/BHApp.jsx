@@ -696,8 +696,9 @@ export default function BHApp() {
                 <span ref={rotSizerRef} className="bh-rot-sizer" aria-hidden="true">IT Job</span>
                 <span ref={rotWordRef} className="bh-rot-active">IT Job</span>
               </span>
-              . Make Your Next Move.
+              .
             </span>
+            <span className="bh-title-l2">Make Your Next Move.</span>
           </h1>
 
           <p className="bh-h-sub">

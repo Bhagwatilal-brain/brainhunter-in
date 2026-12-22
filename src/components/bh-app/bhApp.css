@@ -111,6 +111,10 @@
   display: block;
 }
 
+.bh-title-l1 {
+  white-space: nowrap;
+}
+
 .bh-rot-slot {
   position: relative;
   display: inline-flex;
@@ -2632,8 +2636,8 @@
   }
 
   .bh-h-title {
-    font-size: clamp(24px, 6.2vw, 30px);
-    line-height: 1.26;
+    font-size: clamp(20px, 5.1vw, 28px);
+    line-height: 1.28;
     margin-bottom: 14px;
   }
 
