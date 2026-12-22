@@ -24,7 +24,7 @@ export default function OnePlaceSteps() {
     ONE_PLACE_STEPS.forEach((s) => {
       const img = new Image()
       img.src = s.visual
-      if (img.decode) img.decode().catch(() => {})
+      if (img.decode) img.decode().catch(() => { })
     })
   }, [])
 
@@ -58,6 +58,34 @@ export default function OnePlaceSteps() {
       if (capsuleRef.current) gsap.set(capsuleRef.current, { y: () => getSlotY(0) })
     }
 
+    const buildStepTimeline = (tl) => {
+      // 0–17%: Step 1 | 17–25%: 1 -> 2
+      tl.fromTo(copyRefs.current[0], { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: 0.025 }, 0.17)
+        .fromTo(screenRefs.current[0], { opacity: 1, y: 0 }, { opacity: 0, y: -8, duration: 0.025 }, 0.185)
+        .fromTo(
+          capsuleRef.current,
+          { y: () => getSlotY(0) },
+          { y: () => getSlotY(1), duration: 0.045, ease: 'power2.inOut' },
+          0.185
+        )
+        .fromTo(screenRefs.current[1], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.205)
+        .fromTo(copyRefs.current[1], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.22)
+
+        // 25–42%: Step 2 | 42–50%: 2 -> 3
+        .to(copyRefs.current[1], { opacity: 0, y: -10, duration: 0.025 }, 0.42)
+        .to(screenRefs.current[1], { opacity: 0, y: -8, duration: 0.025 }, 0.435)
+        .to(capsuleRef.current, { y: () => getSlotY(2), duration: 0.045, ease: 'power2.inOut' }, 0.435)
+        .fromTo(screenRefs.current[2], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.455)
+        .fromTo(copyRefs.current[2], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.47)
+
+        // 50–67%: Step 3 | 67–75%: 3 -> 4
+        .to(copyRefs.current[2], { opacity: 0, y: -10, duration: 0.025 }, 0.67)
+        .to(screenRefs.current[2], { opacity: 0, y: -8, duration: 0.025 }, 0.685)
+        .to(capsuleRef.current, { y: () => getSlotY(3), duration: 0.045, ease: 'power2.inOut' }, 0.685)
+        .fromTo(screenRefs.current[3], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.705)
+        .fromTo(copyRefs.current[3], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.72)
+    }
+
     const mm = gsap.matchMedia()
 
     // Desktop (>= 1024px): preserve exact existing showcase behavior
@@ -83,37 +111,18 @@ export default function OnePlaceSteps() {
           pin: true,
           pinSpacing: true,
           scrub: 0.5,
-          anticipatePin: 1,
+          anticipatePin: 0,
           invalidateOnRefresh: true,
-          onRefresh: () => syncNavVar(),
+          refreshPriority: 4,
+          onRefreshInit: () => syncNavVar(),
           onUpdate: (self) => updateActiveIcon(self.progress),
         },
       })
       stRef.current = tl.scrollTrigger
 
-      // 0–17%: Step 1 holds steady | 17–25%: Transition 1 -> 2
-      tl.to(copyRefs.current[0], { opacity: 0, y: -10, duration: 0.025 }, 0.17)
-        .to(screenRefs.current[0], { opacity: 0, y: -8, duration: 0.025 }, 0.185)
-        .to(capsuleRef.current, { y: () => getSlotY(1), duration: 0.045, ease: 'power2.inOut' }, 0.185)
-        .fromTo(screenRefs.current[1], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.205)
-        .fromTo(copyRefs.current[1], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.22)
-
-      // 25–42%: Step 2 holds steady | 42–50%: Transition 2 -> 3
-        .to(copyRefs.current[1], { opacity: 0, y: -10, duration: 0.025 }, 0.42)
-        .to(screenRefs.current[1], { opacity: 0, y: -8, duration: 0.025 }, 0.435)
-        .to(capsuleRef.current, { y: () => getSlotY(2), duration: 0.045, ease: 'power2.inOut' }, 0.435)
-        .fromTo(screenRefs.current[2], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.455)
-        .fromTo(copyRefs.current[2], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.47)
-
-      // 50–67%: Step 3 holds steady | 67–75%: Transition 3 -> 4
-        .to(copyRefs.current[2], { opacity: 0, y: -10, duration: 0.025 }, 0.67)
-        .to(screenRefs.current[2], { opacity: 0, y: -8, duration: 0.025 }, 0.685)
-        .to(capsuleRef.current, { y: () => getSlotY(3), duration: 0.045, ease: 'power2.inOut' }, 0.685)
-        .fromTo(screenRefs.current[3], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.705)
-        .fromTo(copyRefs.current[3], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.72)
-
+      buildStepTimeline(tl)
       // 75–95%: Step 4 holds steady | 95–100%: copy exits cleanly before unpin
-        .to(copyRefs.current[3], { opacity: 0, y: -8, duration: 0.05 }, 0.95)
+      tl.to(copyRefs.current[3], { opacity: 0, y: -8, duration: 0.05 }, 0.95)
         .to({}, { duration: 0.001 }, 1)
 
       return () => {
@@ -121,18 +130,21 @@ export default function OnePlaceSteps() {
       }
     })
 
-    // Mobile & Portrait Tablet (< 1024px): stable toolbar-safe native scroll, zero snap, solid Step 4 exit
-    mm.add('(max-width: 1023px)', () => {
+    // Mobile & Portrait Tablet (< 1024px, tall enough to fit pinned stage): stable toolbar-safe native pin
+    mm.add('(max-width: 1023px) and (min-height: 500px)', () => {
       syncNavVar()
       resetStepsVisuals()
 
-      // Capture fixed pixel scroll distance once per breakpoint init (immune to dynamic browser address bar changes)
-      const stableNavH = getNavH()
-      const stableBaseH = Math.max(
-        480,
-        stage.clientHeight || document.documentElement.clientHeight || window.innerHeight
-      )
-      const stableTravelDist = Math.round(stableBaseH * 1.95)
+      let measuredW = window.innerWidth
+      let measuredPortrait = window.innerHeight >= window.innerWidth
+      const measureStageTravel = () => {
+        const baseH = Math.max(
+          460,
+          stage.clientHeight || document.documentElement.clientHeight || window.innerHeight
+        )
+        return Math.round(baseH * 1.95)
+      }
+      let stableTravelDist = measureStageTravel()
 
       let lastIdx = 0
       const updateActiveIcon = (p) => {
@@ -147,48 +159,54 @@ export default function OnePlaceSteps() {
         defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: stage,
-          start: `top ${stableNavH}px`,
-          end: `+=${stableTravelDist}`,
+          start: () => `top ${getNavH()}px`,
+          end: () => `+=${stableTravelDist}`,
           pin: true,
           pinSpacing: true,
           scrub: true,
           anticipatePin: 0,
-          invalidateOnRefresh: false,
+          invalidateOnRefresh: true,
+          refreshPriority: 4,
+          onRefreshInit: () => {
+            syncNavVar()
+            const nextW = window.innerWidth
+            const nextPortrait = window.innerHeight >= nextW
+            // Recompute pinned distance only on width/orientation change, never on mobile address-bar jitter
+            if (Math.abs(nextW - measuredW) > 2 || nextPortrait !== measuredPortrait) {
+              measuredW = nextW
+              measuredPortrait = nextPortrait
+              stableTravelDist = measureStageTravel()
+            }
+          },
           onUpdate: (self) => updateActiveIcon(self.progress),
         },
       })
       stRef.current = tl.scrollTrigger
 
-      // 0–17%: Step 1 | 17–25%: 1 -> 2
-      tl.to(copyRefs.current[0], { opacity: 0, y: -10, duration: 0.025 }, 0.17)
-        .to(screenRefs.current[0], { opacity: 0, y: -8, duration: 0.025 }, 0.185)
-        .to(capsuleRef.current, { y: () => getSlotY(1), duration: 0.045, ease: 'power2.inOut' }, 0.185)
-        .fromTo(screenRefs.current[1], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.205)
-        .fromTo(copyRefs.current[1], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.22)
-
-      // 25–42%: Step 2 | 42–50%: 2 -> 3
-        .to(copyRefs.current[1], { opacity: 0, y: -10, duration: 0.025 }, 0.42)
-        .to(screenRefs.current[1], { opacity: 0, y: -8, duration: 0.025 }, 0.435)
-        .to(capsuleRef.current, { y: () => getSlotY(2), duration: 0.045, ease: 'power2.inOut' }, 0.435)
-        .fromTo(screenRefs.current[2], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.455)
-        .fromTo(copyRefs.current[2], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.47)
-
-      // 50–67%: Step 3 | 67–75%: 3 -> 4
-        .to(copyRefs.current[2], { opacity: 0, y: -10, duration: 0.025 }, 0.67)
-        .to(screenRefs.current[2], { opacity: 0, y: -8, duration: 0.025 }, 0.685)
-        .to(capsuleRef.current, { y: () => getSlotY(3), duration: 0.045, ease: 'power2.inOut' }, 0.685)
-        .fromTo(screenRefs.current[3], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.705)
-        .fromTo(copyRefs.current[3], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.72)
-
+      buildStepTimeline(tl)
       // 75–100%: Keep Step 4 (Track & Get Help) solid all the way to natural pin release into FAQ
-        .to({}, { duration: 0.28 }, 0.72)
+      tl.to({}, { duration: 0.28 }, 0.72)
 
       return () => {
         stRef.current = null
       }
     })
 
+    // Very short landscape mobile fallback (< 1024px & height < 500px): natural non-pinned scroll
+    mm.add('(max-width: 1023px) and (max-height: 499px)', () => {
+      syncNavVar()
+      resetStepsVisuals()
+      setDeskActiveIdx(0)
+      stRef.current = null
+    })
+
+    const rafId = requestAnimationFrame(() => {
+      ScrollTrigger.sort()
+      ScrollTrigger.refresh()
+    })
+
     return () => {
+      cancelAnimationFrame(rafId)
       mm.revert()
       stRef.current = null
     }
@@ -204,6 +222,22 @@ export default function OnePlaceSteps() {
         window.__bhLenis.scrollTo(targetY, { duration: 0.65 })
       } else {
         window.scrollTo({ top: targetY, behavior: 'smooth' })
+      }
+    } else {
+      screenRefs.current.forEach((el, i) => {
+        if (el) gsap.to(el, { opacity: i === idx ? 1 : 0, y: i === idx ? 0 : 8, duration: 0.25 })
+      })
+      copyRefs.current.forEach((el, i) => {
+        if (el) gsap.to(el, { opacity: i === idx ? 1 : 0, y: i === idx ? 0 : 8, duration: 0.25 })
+      })
+      const slot = slotRefs.current[idx]
+      const cap = capsuleRef.current
+      if (slot && cap) {
+        gsap.to(cap, {
+          y: Math.round(slot.offsetTop + slot.offsetHeight / 2 - cap.offsetHeight / 2),
+          duration: 0.3,
+          ease: 'power2.inOut',
+        })
       }
     }
   }

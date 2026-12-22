@@ -8,7 +8,7 @@ export default function AboutIntro() {
   return (
     <section className="sec"><div className="container two">
       <Reveal variant="clip" className="aimg">
-        <img src="/assets/about-team.jpg" alt="Team meeting" />
+        <img src="/assets/about-team.webp" alt="Team meeting" />
         <div className="quote"><i>“We love working with Brainhunter – immense satisfaction…”</i>
           <div className="who"><span className="av">JB</span><div><b>Jay Bhanushali</b><small>Mumbai, MH</small></div></div><div className="stars">★★★★★</div></div>
         <div className="blob" />

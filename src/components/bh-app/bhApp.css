@@ -42,49 +42,14 @@
   margin: 14px auto 0;
 }
 
-/* Homepage-matching primary pill button */
-.bh-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 8px 8px 8px 24px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--bh-primary), var(--bh-primary-light));
-  color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  box-shadow: 0 12px 26px rgba(234, 106, 18, 0.26);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-}
-
-.bh-pill-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(234, 106, 18, 0.36);
-}
-
-.bh-pill-circle {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--bh-primary);
-  display: grid;
-  place-items: center;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.bh-pill-btn:hover .bh-pill-circle {
-  transform: scale(1.1) rotate(45deg);
-}
-
 /* =========================================================
    1. HERO (Navy homepage aesthetic -> seamless white reveal)
    ========================================================= */
 .bh-hero {
   position: relative;
   width: 100%;
-  height: 100svh;
-  min-height: 640px;
+  height: 100vh;
+  height: 100dvh;
   background: #FFFFFF;
   overflow: hidden;
   z-index: 3;
@@ -125,7 +90,8 @@
   z-index: 4;
   max-width: min(1160px, 92vw);
   margin: 0 auto;
-  padding: clamp(92px, 14.5vh, 148px) 24px 0;
+  padding: clamp(48px, 10vh, 128px) 24px 0;
+  padding: clamp(48px, 10dvh, 128px) 24px 0;
   text-align: center;
   will-change: transform, opacity;
 }
@@ -284,13 +250,6 @@
   }
 }
 
-.bh-hero-phone-stage {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 6;
-}
-
 .bh-hero-glow {
   position: absolute;
   top: 0;
@@ -306,24 +265,8 @@
       rgba(255, 154, 77, 0.04) 58%,
       transparent 74%);
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
   will-change: transform, opacity;
-}
-
-.hero-phone-position {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 3;
-  pointer-events: auto;
-  will-change: transform;
-}
-
-.hero-phone-scale {
-  width: clamp(320px, 26vw, 450px);
-  aspect-ratio: 1080 / 2264;
-  transform-origin: 50% 50%;
-  will-change: transform;
 }
 
 .bh-phone-shot {
@@ -332,6 +275,659 @@
   display: block;
   object-fit: cover;
   object-position: top;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* =========================================================
+   1B. INTERACTIVE ONBOARDING CAROUSEL + HOTSPOTS
+   ========================================================= */
+.bh-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bh-hero-carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.bh-hero-carousel.is-dragging {
+  cursor: grabbing;
+}
+
+.bh-hero-carousel:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--bh-primary);
+}
+
+.bh-carousel-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.bh-carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+}
+
+.bh-hotspot {
+  position: absolute;
+  z-index: 25;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bh-hotspot:focus-visible {
+  outline: 2.5px solid var(--bh-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(234, 106, 18, 0.25);
+}
+
+/* =========================================================
+   1C. HERO EDITORIAL BENTO SHOWCASE (Reference Proportions & Warm Peach Canvas)
+   ========================================================= */
+.bh-hero-bento-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #FFFAF5 0%, #FFF7EE 82%, #FFFFFF 100%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  overflow: hidden;
+  will-change: opacity;
+}
+
+.bh-bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.bh-bg-blob.is-center {
+  left: 50%;
+  top: 52%;
+  width: min(62vw, 960px);
+  height: min(86vh, 880px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center,
+      rgba(255, 206, 166, 0.42) 0%,
+      rgba(255, 228, 204, 0.22) 48%,
+      transparent 74%);
+}
+
+.bh-bg-blob.is-left {
+  left: -6vw;
+  bottom: -8vh;
+  width: min(42vw, 640px);
+  height: min(42vw, 640px);
+  background: radial-gradient(circle,
+      rgba(255, 218, 186, 0.56) 0%,
+      rgba(255, 236, 218, 0.22) 56%,
+      transparent 74%);
+}
+
+.bh-bg-blob.is-right {
+  right: -4vw;
+  top: 8vh;
+  width: min(36vw, 540px);
+  height: min(36vw, 540px);
+  background: radial-gradient(circle,
+      rgba(255, 218, 186, 0.5) 0%,
+      rgba(255, 236, 218, 0.18) 56%,
+      transparent 74%);
+}
+
+.bh-bg-rings {
+  position: absolute;
+  top: clamp(56px, 10vh, 120px);
+  width: clamp(230px, 23vw, 360px);
+  height: auto;
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+.bh-bg-rings.is-left {
+  left: clamp(8px, 3.5vw, 72px);
+}
+
+.bh-bg-rings.is-right {
+  right: clamp(8px, 3.5vw, 72px);
+}
+
+.bh-hero-bento-layer {
+  --section-padding: clamp(12px, 2.4vh, 32px);
+  --section-padding: clamp(12px, 2.4dvh, 32px);
+  --section-inline-pad: clamp(18px, 6vw, 124px);
+  --bento-gap: clamp(10px, min(1.35vw, 2.2vh), 24px);
+  --bento-gap: clamp(10px, min(1.35vw, 2.2dvh), 24px);
+  --available-height: calc(100vh - var(--hero-nav-h, 66px) - var(--section-padding) * 2);
+  --available-height: calc(100dvh - var(--hero-nav-h, 66px) - var(--section-padding) * 2);
+  --available-width: calc(100vw - var(--section-inline-pad) * 2);
+  --composition-height: min(820px, var(--available-height), calc(var(--available-width) * 0.525));
+  --phone-aspect: 0.4770318;
+  --phone-width: calc(var(--composition-height) * var(--phone-aspect));
+
+  position: absolute;
+  inset: var(--hero-nav-h, 66px) 0 0;
+  padding: var(--section-padding) var(--section-inline-pad);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) var(--phone-width) minmax(0, 1.4fr);
+  align-items: stretch;
+  gap: var(--bento-gap);
+  height: var(--composition-height);
+  width: min(100%, calc(var(--composition-height) * 1.98));
+  margin-inline: auto;
+}
+
+.bento-left,
+.bento-right {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  gap: var(--bento-gap);
+}
+
+.bento-left {
+  grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+
+.bento-right {
+  grid-template-rows: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.bento-left-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--bento-gap);
+  min-height: 0;
+  height: 100%;
+  align-items: stretch;
+}
+
+.bento-slot {
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.bento-card-motion {
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+}
+
+.bento-phone {
+  position: relative;
+  height: 100%;
+  width: var(--phone-width);
+  aspect-ratio: 1080 / 2264;
+  min-height: 0;
+  min-width: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.bento-phone-motion {
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.bento-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(14px, 1.65vw, 28px);
+  overflow: hidden;
+  box-shadow: 0 22px 48px rgba(10, 31, 68, 0.11), 0 4px 12px rgba(10, 31, 68, 0.05);
+}
+
+.bh-hero-bento-layer .bento-card {
+  container-type: size;
+  border-radius: clamp(12px, min(4.8cqi, 6.2cqh), 28px);
+}
+
+/* Decorative subtle rings & spark inside navy cards */
+.bh-card-arcs {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bh-card-arcs.is-br {
+  right: -12px;
+  bottom: -18px;
+  width: 48%;
+  height: auto;
+}
+
+.bh-card-arcs.is-tr {
+  top: -12px;
+  right: -12px;
+  width: 42%;
+  height: auto;
+}
+
+.bh-card-arcs.is-bl {
+  bottom: -14px;
+  left: -14px;
+  width: 38%;
+  height: auto;
+}
+
+/* Card 1: Find Your Dream Job. (Deep Navy) */
+.bh-card-dream {
+  background: linear-gradient(145deg, #0E2B57 0%, #081F45 56%, #061836 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: clamp(10px, min(5cqi, 7cqh), 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.bh-card-spark {
+  position: absolute;
+  top: clamp(8px, 5cqh, 26px);
+  right: clamp(10px, 4.8cqi, 30px);
+  width: clamp(14px, min(5.4cqi, 8cqh), 34px);
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bh-dream-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 60%;
+}
+
+.bh-dream-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: clamp(3px, 1.5cqh, 9px) clamp(9px, 3.2cqi, 22px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(8px);
+  color: #F8FAFC;
+  font-size: clamp(9px, min(2.6cqi, 4.1cqh), 17px);
+  font-weight: 500;
+  margin-bottom: clamp(5px, 4.2cqh, 20px);
+  white-space: nowrap;
+}
+
+.bh-dream-h3 {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: clamp(18px, min(11cqi, 15.6cqh), 68px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+}
+
+.bh-dream-h3>span:first-child {
+  white-space: nowrap;
+}
+
+.bh-dream-h3 em {
+  color: #F5820B;
+  font-style: normal;
+}
+
+.bh-dream-h3 b {
+  color: #F5820B;
+  font-weight: 800;
+}
+
+.bh-dream-swoosh {
+  width: clamp(64px, min(28cqi, 38cqh), 184px);
+  height: auto;
+  margin-top: clamp(3px, 2cqh, 10px);
+}
+
+.bh-dream-art {
+  position: absolute;
+  right: clamp(6px, 2.5cqi, 18px);
+  bottom: clamp(2px, 1.5cqh, 10px);
+  height: min(74cqh, 54cqi);
+  width: auto;
+  max-width: 55%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.bh-dream-art img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.28));
+}
+
+/* Card 2: Verified Jobs (Warm Ivory-White & Soft Peach) */
+.bh-card-vjobs {
+  background: linear-gradient(165deg, #FFFFFF 0%, #FFF7EF 65%, #FFF0E2 100%);
+  border: 1px solid rgba(245, 130, 11, 0.14);
+  padding: clamp(8px, min(4.8cqi, 4.8cqh), 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(4px, 3.8cqh, 16px);
+}
+
+.bh-vjobs-art {
+  height: clamp(36px, min(38cqh, 46cqi), 146px);
+  width: auto;
+  flex-shrink: 0;
+}
+
+.bh-vjobs-art img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(10, 31, 68, 0.1));
+}
+
+.bh-vjobs-h3 {
+  margin: 0;
+  font-size: clamp(13px, min(9.8cqi, 10.6cqh), 34px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #0B1F45;
+}
+
+.bh-vjobs-h3 em {
+  color: #F5820B;
+  font-style: normal;
+}
+
+.bh-vjobs-p {
+  margin: clamp(2px, 1.8cqh, 8px) auto 0;
+  max-width: 24ch;
+  font-size: clamp(9.5px, min(5.4cqi, 6.2cqh), 18.5px);
+  line-height: 1.32;
+  color: #526077;
+  font-weight: 500;
+}
+
+/* Card 3: AI-Powered Matching (Rich Orange Gradient, Transparent Chip Only) */
+.bh-card-ai {
+  background: linear-gradient(155deg, #FFA326 0%, #F5820B 52%, #E8650F 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: clamp(8px, min(4.8cqi, 4.8cqh), 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(4px, 3.8cqh, 16px);
+  box-shadow: 0 20px 42px rgba(232, 101, 15, 0.26);
+}
+
+.bh-ai-art {
+  height: clamp(36px, min(40cqh, 52cqi), 144px);
+  width: auto;
+  flex-shrink: 0;
+}
+
+.bh-ai-art img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(135, 50, 0, 0.28));
+}
+
+.bh-ai-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: clamp(12.5px, min(10.2cqi, 10.6cqh), 30px);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
+}
+
+/* Card 4: Verified Talent (Soft Peach) */
+.bh-card-vtalent {
+  background: linear-gradient(145deg, #FFF8F1 0%, #FFF0E2 60%, #FFE4CD 100%);
+  border: 1px solid rgba(245, 130, 11, 0.16);
+  padding: clamp(8px, min(4.6cqi, 7.5cqh), 26px) clamp(10px, min(5cqi, 8cqh), 28px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(6px, 2.5cqi, 14px);
+}
+
+.bh-vtalent-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(4px, 4cqh, 16px);
+  min-width: 0;
+}
+
+.bh-vtalent-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: clamp(3px, 1.8cqh, 8px) clamp(9px, 3.4cqi, 20px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(245, 130, 11, 0.18);
+  color: #E8650F;
+  font-size: clamp(9px, min(2.9cqi, 5.4cqh), 16.5px);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(232, 101, 15, 0.08);
+}
+
+.bh-vtalent-h3 {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(16px, min(9.8cqi, 15.8cqh), 50px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #0B1F45;
+}
+
+.bh-vtalent-h3 em {
+  color: #F5820B;
+  font-style: normal;
+}
+
+.bh-vtalent-art {
+  justify-self: center;
+  height: clamp(50px, min(74cqh, 40cqi), 210px);
+  width: auto;
+  max-width: 100%;
+}
+
+.bh-vtalent-art img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 20px rgba(10, 31, 68, 0.14));
+}
+
+/* Card 5: Build Your Career, Your Way. (Deep Navy) */
+.bh-card-career {
+  background: linear-gradient(145deg, #0E2B57 0%, #081F45 55%, #061836 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: clamp(10px, min(5cqi, 6.2cqh), 30px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bh-career-orb {
+  position: absolute;
+  left: 28%;
+  bottom: -15%;
+  width: clamp(54px, min(26cqi, 32cqh), 150px);
+  height: clamp(54px, min(26cqi, 32cqh), 150px);
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 186, 86, 0.78) 0%, rgba(245, 130, 11, 0.68) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bh-career-title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(16px, min(8.8cqi, 11.2cqh), 46px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.bh-career-title em {
+  color: #F5820B;
+  font-style: normal;
+}
+
+.bh-career-art {
+  position: relative;
+  z-index: 2;
+  align-self: flex-end;
+  margin-top: auto;
+  height: clamp(56px, min(56cqh, 44cqi), 238px);
+  width: auto;
+  max-width: 64%;
+}
+
+.bh-career-art img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.32));
+}
+
+/* Tablet & Mobile natural-flow Bento section (hidden on desktop >= 1024px) */
+.bh-bento-flow-sec {
+  display: none;
+  background: linear-gradient(180deg, #FFFAF5 0%, #FFF8F1 78%, #FFFFFF 100%);
+  padding: 28px 0 36px;
+  overflow-x: clip;
+}
+
+.bh-bento-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.bh-bento-flow-item.is-flow-dream-job {
+  grid-column: span 2;
+}
+
+.bh-bento-flow-sec .bh-card-dream {
+  min-height: 232px;
+}
+
+.bh-bento-flow-sec .bh-card-vjobs,
+.bh-bento-flow-sec .bh-card-ai {
+  min-height: 215px;
+}
+
+.bh-bento-flow-sec .bh-card-vtalent {
+  min-height: 220px;
+}
+
+.bh-bento-flow-sec .bh-card-career {
+  min-height: 238px;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.bh-bento-flow-sec .bh-career-art {
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  align-self: center;
+  width: clamp(110px, 18vw, 152px);
+}
+
+.bh-bento-flow-sec .bh-dream-h3 {
+  font-size: clamp(28px, 4.4vw, 38px);
+}
+
+.bh-bento-flow-sec .bh-dream-art {
+  width: clamp(140px, 24vw, 198px);
+}
+
+.bh-bento-flow-sec .bh-vjobs-art {
+  width: clamp(80px, 12vw, 108px);
+}
+
+.bh-bento-flow-sec .bh-ai-art {
+  width: clamp(78px, 11vw, 102px);
+}
+
+.bh-bento-flow-sec .bh-vtalent-art {
+  width: clamp(104px, 16vw, 146px);
+}
+
+.bh-bento-flow-sec .bh-vtalent-h3,
+.bh-bento-flow-sec .bh-career-title {
+  font-size: clamp(22px, 3.2vw, 30px);
 }
 
 /* =========================================================
@@ -1794,6 +2390,36 @@
 }
 
 @media (max-width: 1023px) {
+  .bh-hero-bento-bg,
+  .bento-left,
+  .bento-right {
+    display: none;
+  }
+
+  .bento-grid {
+    --tablet-phone-h: min(68dvh, calc(100dvh - var(--hero-nav-h, 64px) - 36px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: var(--tablet-phone-h);
+  }
+
+  .bento-phone {
+    height: var(--tablet-phone-h);
+    width: calc(var(--tablet-phone-h) * 0.4770318);
+    aspect-ratio: 1080 / 2264;
+  }
+
+  .bh-bento-flow-sec {
+    display: block;
+    padding: 36px 0 18px;
+  }
+
+  .bh-what-sec {
+    padding: 56px 0 64px;
+  }
+
   .bh-what-inner {
     width: min(820px, 88vw);
   }
@@ -1857,7 +2483,7 @@
 
   .bh-oneplace-stage {
     height: calc(100svh - var(--nav-h, 64px));
-    min-height: 460px;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1935,6 +2561,13 @@
 
   .bh-fan-clip {
     height: clamp(320px, 46svh, 450px);
+  }
+}
+
+@media (max-width: 1023px) and (max-height: 499px) {
+  .bh-oneplace-stage {
+    height: auto;
+    padding: 24px 16px 32px;
   }
 }
 
@@ -2038,13 +2671,6 @@
     justify-content: center;
   }
 
-  .bh-hero-phone-stage {
-    position: relative;
-    margin-top: 28px;
-    display: flex;
-    justify-content: center;
-  }
-
   .bh-hero-glow {
     top: 50%;
     left: 50%;
@@ -2055,14 +2681,96 @@
     opacity: 0.72;
   }
 
-  .hero-phone-position {
+  .bh-hero-bento-layer {
     position: relative;
-    top: auto;
-    left: auto;
+    inset: auto;
+    padding: 28px 18px 0;
+    display: flex;
+    justify-content: center;
   }
 
-  .hero-phone-scale {
+  .bento-grid {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    height: auto;
+  }
+
+  .bento-phone {
     width: min(296px, 78vw);
+    height: auto;
+    aspect-ratio: 1080 / 2264;
+  }
+
+  .bh-bento-flow-sec {
+    padding: 20px 0 14px;
+  }
+
+  .bh-bento-flow-grid {
+    gap: 12px;
+  }
+
+  .bh-bento-flow-sec .bh-card-dream {
+    min-height: 205px;
+    padding: 18px;
+  }
+
+  .bh-bento-flow-sec .bh-dream-h3 {
+    font-size: clamp(24px, 6.2vw, 32px);
+  }
+
+  .bh-bento-flow-sec .bh-dream-art {
+    width: clamp(118px, 31vw, 165px);
+  }
+
+  .bh-bento-flow-sec .bh-card-vjobs,
+  .bh-bento-flow-sec .bh-card-ai {
+    min-height: 192px;
+    padding: 16px 12px;
+    gap: 10px;
+  }
+
+  .bh-bento-flow-sec .bh-vjobs-art {
+    width: clamp(66px, 16vw, 90px);
+  }
+
+  .bh-bento-flow-sec .bh-vjobs-h3 {
+    font-size: clamp(16px, 4vw, 20px);
+  }
+
+  .bh-bento-flow-sec .bh-vjobs-p {
+    font-size: clamp(11px, 2.8vw, 13px);
+  }
+
+  .bh-bento-flow-sec .bh-ai-art {
+    width: clamp(62px, 15vw, 86px);
+  }
+
+  .bh-bento-flow-sec .bh-ai-title {
+    font-size: clamp(14.5px, 3.6vw, 18px);
+  }
+
+  .bh-bento-flow-sec .bh-card-vtalent {
+    min-height: 188px;
+    padding: 16px 18px;
+  }
+
+  .bh-bento-flow-sec .bh-card-career {
+    min-height: 205px;
+    padding: 18px;
+  }
+
+  .bh-bento-flow-sec .bh-vtalent-h3,
+  .bh-bento-flow-sec .bh-career-title {
+    font-size: clamp(20px, 5vw, 26px);
+  }
+
+  .bh-bento-flow-sec .bh-vtalent-art {
+    width: clamp(86px, 22vw, 122px);
+  }
+
+  .bh-bento-flow-sec .bh-career-art {
+    width: clamp(102px, 26vw, 140px);
   }
 
   .bh-what-inner {
@@ -2264,6 +2972,49 @@
   }
 }
 
+@media (max-width: 540px) {
+  .bh-bento-flow-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 11px;
+  }
+
+  .bh-bento-flow-item.is-flow-dream-job,
+  .bh-bento-flow-item.is-flow-verified-talent,
+  .bh-bento-flow-item.is-flow-build-career {
+    grid-column: span 2;
+  }
+
+  .bh-bento-flow-sec .bh-card-dream {
+    min-height: 194px;
+  }
+
+  .bh-bento-flow-sec .bh-card-vjobs,
+  .bh-bento-flow-sec .bh-card-ai {
+    min-height: 178px;
+    padding: 14px 10px;
+  }
+
+  .bh-bento-flow-sec .bh-vjobs-h3 {
+    font-size: 15.5px;
+  }
+
+  .bh-bento-flow-sec .bh-vjobs-p {
+    font-size: 11px;
+  }
+
+  .bh-bento-flow-sec .bh-ai-title {
+    font-size: 14px;
+  }
+
+  .bh-bento-flow-sec .bh-card-vtalent {
+    min-height: 168px;
+  }
+
+  .bh-bento-flow-sec .bh-card-career {
+    min-height: 184px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bh-hero {
     height: auto;
@@ -2275,21 +3026,35 @@
     padding-top: 24px;
   }
 
-  .bh-hero-phone-stage {
+  .bento-left,
+  .bento-right {
+    display: none;
+  }
+
+  .bh-bento-flow-sec {
+    display: block;
+  }
+
+  .bh-hero-bento-layer {
     position: relative;
-    margin-top: 32px;
+    inset: auto;
+    padding: 32px 24px 0;
     display: flex;
     justify-content: center;
   }
 
-  .hero-phone-position {
-    position: relative;
-    left: auto;
-    transform: none !important;
+  .bento-grid {
+    display: flex;
+    justify-content: center;
+    height: auto;
   }
 
-  .hero-phone-scale {
+  .bento-phone {
     width: min(320px, 84vw);
+    height: auto;
+  }
+
+  .bento-phone-motion {
     transform: none !important;
   }
 

@@ -29,7 +29,7 @@ export default function Services() {
         ))}</div>
       </div>
       <Reveal variant="clip" delay={140} className="aimg svc-media">
-        <img src="/assets/services-partner.jpg" alt="Partner with Brainhunter" />
+        <img src="/assets/services-partner.webp" alt="Partner with Brainhunter" />
         <div className="svc-badge"><b>24/7</b><small>Support Available</small></div>
       </Reveal>
     </div></section>

@@ -14,7 +14,7 @@ export default function TrustedPartner() {
   return (
     <section className="sec partner-sec"><div className="container two">
       <Reveal variant="clip" className="aimg partner-media">
-        <img src="/assets/about-team.jpg" alt="About Brainhunter" />
+        <img src="/assets/about-team.webp" alt="About Brainhunter" />
         <div className="exp-badge"><b>21+</b><small>Years of Excellence</small></div>
       </Reveal>
       <div>

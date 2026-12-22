@@ -4,6 +4,130 @@ export const ROTATING_WORDS = [
   'Hire',
 ]
 
+export const HERO_ONBOARDING_SCREENS = [
+  {
+    id: 'welcome',
+    src: '/assets-bh-opt/BH_Welcome_Screen.webp',
+    alt: 'Brainhunter App Welcome To Your Career Hub Screen',
+    title: 'Welcome To Your Career Hub!',
+    hotspots: [
+      {
+        action: 'next',
+        targetIdx: 1,
+        label: 'Get Started — go to Your Career Starts Here',
+        style: { left: '14%', top: '86.8%', width: '67%', height: '7.4%', borderRadius: '999px' },
+      },
+    ],
+  },
+  {
+    id: 'career-starts',
+    src: '/assets-bh-opt/BH_Onboarding_Screen_03.webp',
+    alt: 'Brainhunter App Your Career Starts Here Onboarding Screen',
+    title: 'Your Career Starts Here.',
+    hotspots: [
+      {
+        action: 'skip',
+        targetIdx: 0,
+        label: 'Skip onboarding preview and return to Welcome screen',
+        style: { left: '6%', top: '87%', width: '21%', height: '7.4%', borderRadius: '14px' },
+      },
+      {
+        action: 'next',
+        targetIdx: 2,
+        label: 'Next — go to Let Your Talent Shine',
+        style: { left: '40%', top: '86.2%', width: '20%', height: '8.4%', borderRadius: '18px' },
+      },
+    ],
+  },
+  {
+    id: 'talent-shine',
+    src: '/assets-bh-opt/BH_Onboarding_Screen_02.webp',
+    alt: 'Brainhunter App Let Your Talent Shine Onboarding Screen',
+    title: 'Let Your Talent Shine.',
+    hotspots: [
+      {
+        action: 'skip',
+        targetIdx: 0,
+        label: 'Skip onboarding preview and return to Welcome screen',
+        style: { left: '6%', top: '87%', width: '21%', height: '7.4%', borderRadius: '14px' },
+      },
+      {
+        action: 'next',
+        targetIdx: 3,
+        label: 'Next — go to Find Your Dream Job',
+        style: { left: '40%', top: '86.2%', width: '20%', height: '8.4%', borderRadius: '18px' },
+      },
+    ],
+  },
+  {
+    id: 'find-dream-job',
+    src: '/assets-bh-opt/BH_Onboarding_Screen_01.webp',
+    alt: 'Brainhunter App Find Your Dream Job Onboarding Screen',
+    title: 'Find Your Dream Job.',
+    hotspots: [
+      {
+        action: 'skip',
+        targetIdx: 0,
+        label: 'Skip onboarding preview and return to Welcome screen',
+        style: { left: '6%', top: '87%', width: '21%', height: '7.4%', borderRadius: '14px' },
+      },
+      {
+        action: 'next',
+        targetIdx: 0,
+        label: 'Finish preview and return to Welcome screen',
+        style: { left: '40%', top: '86.2%', width: '20%', height: '8.4%', borderRadius: '18px' },
+      },
+    ],
+  },
+]
+
+export const HERO_BENTO_CARDS = [
+  {
+    id: 'dream-job',
+    slot: 'top-left',
+    pill: 'BH Recruitment App',
+    icon: '/assets-bh-opt/Modern Job Search Workspace Illustration-1.webp',
+    iconAlt: 'Modern Job Search Workspace Illustration',
+    enterFrom: { xPercent: -35, y: 20, rotation: -3, scale: 0.94 },
+  },
+  {
+    id: 'verified-jobs',
+    slot: 'bottom-left',
+    titleLead: 'Verified',
+    titleAccent: 'Jobs',
+    desc: 'Authentic roles from trusted employers.',
+    icon: '/assets-bh-opt/Shielded Orange Portfolio Briefcase-2.webp',
+    iconAlt: 'Shielded Orange Portfolio Briefcase Illustration',
+    enterFrom: { xPercent: -30, y: 50, rotation: 0, scale: 0.94 },
+  },
+  {
+    id: 'ai-matching',
+    slot: 'accent-left',
+    titleLine1: 'AI-Powered',
+    titleLine2: 'Matching',
+    icon: '/assets-bh-opt/AI Microchip Illustration-3.webp',
+    iconAlt: 'AI Microchip Processor Illustration',
+    enterFrom: { xPercent: -20, y: 65, rotation: 0, scale: 0.94 },
+  },
+  {
+    id: 'verified-talent',
+    slot: 'top-right',
+    pill: 'AI Identity',
+    titleLine1: 'Verified',
+    titleLine2: 'Talent',
+    icon: '/assets-bh-opt/Verified Profile Card Illustration-4.webp',
+    iconAlt: 'Verified Profile Card Illustration',
+    enterFrom: { xPercent: 35, y: 20, rotation: 3, scale: 0.94 },
+  },
+  {
+    id: 'build-career',
+    slot: 'bottom-right',
+    icon: '/assets-bh-opt/Modern Resume and Pencil Illustration-5.webp',
+    iconAlt: 'Modern Resume and Pencil Illustration',
+    enterFrom: { xPercent: 30, y: 50, rotation: 0, scale: 0.94 },
+  },
+]
+
 export const JOB_CATEGORIES = [
   { label: 'IT & Software', icon: '/assets-bh-opt/Laptop Coding Icon with Gear and Peach Accent.webp' },
   { label: 'SAP', icon: '/assets-bh-opt/SAP Database Gear Icon.webp' },

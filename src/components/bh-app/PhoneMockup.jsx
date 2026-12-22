@@ -9,9 +9,9 @@ export function AppWelcomeScreen({ feedRef }) {
         </div>
         <div className="bh-circles-stage" aria-hidden="true">
           <div className="bh-cphoto bh-c1"><img src="/assets/about.png" alt="" /></div>
-          <div className="bh-cphoto bh-c2"><img src="/assets/about-team.jpg" alt="" /></div>
-          <div className="bh-cphoto bh-c3"><img src="/assets/services-partner.jpg" alt="" /></div>
-          <div className="bh-cphoto bh-c4"><img src="/assets/aspiration.jpg" alt="" /></div>
+          <div className="bh-cphoto bh-c2"><img src="/assets/about-team.webp" alt="" /></div>
+          <div className="bh-cphoto bh-c3"><img src="/assets/services-partner.webp" alt="" /></div>
+          <div className="bh-cphoto bh-c4"><img src="/assets/aspiration.webp" alt="" /></div>
         </div>
         <div className="bh-welcome-copy">
           <h3>Finding your perfect<br />career path.</h3>

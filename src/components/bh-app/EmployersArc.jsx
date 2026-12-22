@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { EMPLOYER_FEATURES } from './bhAppData.js'
 
@@ -23,6 +23,7 @@ function getArcPoint(idx) {
 }
 
 export default function EmployersArc() {
+  const secRef = useRef(null)
   const pillRefs = useRef([])
   const indicatorRef = useRef(null)
   const arcDotRef = useRef(null)
@@ -33,6 +34,9 @@ export default function EmployersArc() {
   const tabsRef = useRef(null)
   const tlRef = useRef(null)
   const currentIdxRef = useRef(0)
+  const inViewRef = useRef(false)
+  const pausedRef = useRef(false)
+  const timerRef = useRef(0)
 
   const [state, setState] = useState({
     active: 0,
@@ -61,17 +65,79 @@ export default function EmployersArc() {
   }, [])
 
   const selectTab = useCallback((nextIdx) => {
-    const clamped = Math.max(0, Math.min(EMPLOYER_FEATURES.length - 1, nextIdx))
+    const wrapped =
+      ((nextIdx % EMPLOYER_FEATURES.length) + EMPLOYER_FEATURES.length) %
+      EMPLOYER_FEATURES.length
     const prev = currentIdxRef.current
-    if (clamped === prev) return
-    currentIdxRef.current = clamped
+    if (wrapped === prev) return
+    const isWrapToFirst = prev === EMPLOYER_FEATURES.length - 1 && wrapped === 0
+    currentIdxRef.current = wrapped
     setState((s) => ({
-      active: clamped,
-      outgoing: prev,
-      dir: clamped > prev ? 1 : -1,
+      active: wrapped,
+      outgoing: isWrapToFirst ? null : prev,
+      dir: wrapped > prev ? 1 : -1,
       tick: s.tick + 1,
     }))
   }, [])
+
+  // Auto-advance tabs 1 -> 2 -> 3 -> ... -> 6 every 2 seconds while visible & not paused
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const stopTimer = () => {
+      if (timerRef.current) {
+        window.clearInterval(timerRef.current)
+        timerRef.current = 0
+      }
+    }
+
+    const startTimer = () => {
+      stopTimer()
+      if (!inViewRef.current || pausedRef.current || document.hidden) return
+      timerRef.current = window.setInterval(() => {
+        selectTab(currentIdxRef.current + 1)
+      }, 2000)
+    }
+
+    const el = secRef.current
+    let io = null
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          inViewRef.current = Boolean(entries[0]?.isIntersecting)
+          if (inViewRef.current) startTimer()
+          else stopTimer()
+        },
+        { threshold: 0.2 }
+      )
+      io.observe(el)
+    } else {
+      inViewRef.current = true
+      startTimer()
+    }
+
+    const onVis = () => {
+      if (document.hidden) stopTimer()
+      else startTimer()
+    }
+    document.addEventListener('visibilitychange', onVis)
+
+    const resetOnInteract = () => {
+      if (inViewRef.current && !pausedRef.current && !document.hidden) {
+        startTimer()
+      }
+    }
+    const tabsEl = tabsRef.current
+    tabsEl?.addEventListener('click', resetOnInteract, { passive: true })
+
+    return () => {
+      stopTimer()
+      io?.disconnect()
+      document.removeEventListener('visibilitychange', onVis)
+      tabsEl?.removeEventListener('click', resetOnInteract)
+    }
+  }, [selectTab])
 
   useLayoutEffect(() => {
     const { active, outgoing, dir, tick } = state
@@ -87,6 +153,7 @@ export default function EmployersArc() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     if (tick === 0 || reduced || outgoing === null) {
+      tlRef.current?.kill()
       syncGeometry(active)
       if (inIconRef.current) gsap.set(inIconRef.current, { opacity: 1, scale: 1, x: 0, y: 0 })
       if (inCopyRef.current) gsap.set(inCopyRef.current, { opacity: 1, y: 0 })
@@ -200,8 +267,26 @@ export default function EmployersArc() {
   const activeItem = EMPLOYER_FEATURES[state.active]
   const outgoingItem = state.outgoing !== null ? EMPLOYER_FEATURES[state.outgoing] : null
 
+  const handlePauseEnter = () => {
+    pausedRef.current = true
+    if (timerRef.current) {
+      window.clearInterval(timerRef.current)
+      timerRef.current = 0
+    }
+  }
+
+  const handlePauseLeave = () => {
+    pausedRef.current = false
+    if (inViewRef.current && !document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (timerRef.current) window.clearInterval(timerRef.current)
+      timerRef.current = window.setInterval(() => {
+        selectTab(currentIdxRef.current + 1)
+      }, 2000)
+    }
+  }
+
   return (
-    <section className="bh-sec bh-emp-sec" aria-labelledby="bh-emp-heading">
+    <section ref={secRef} className="bh-sec bh-emp-sec" aria-labelledby="bh-emp-heading">
       <div className="container c">
         <h2 id="bh-emp-heading" className="bh-h2 bh-emp-title">
           Key Features for <em>Employers</em>
@@ -294,7 +379,14 @@ export default function EmployersArc() {
         </div>
 
         {/* Six compact feature selection pills in 2 balanced rows */}
-        <div ref={tabsRef} className="bh-arc-tabs" role="tablist" aria-label="Employer features">
+        <div
+          ref={tabsRef}
+          className="bh-arc-tabs"
+          role="tablist"
+          aria-label="Employer features"
+          onMouseEnter={handlePauseEnter}
+          onMouseLeave={handlePauseLeave}
+        >
           <span ref={indicatorRef} className="bh-arc-indicator" aria-hidden="true" />
           {EMPLOYER_FEATURES.map((feat, idx) => {
             const isActive = idx === state.active

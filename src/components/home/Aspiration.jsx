@@ -22,7 +22,7 @@ export default function Aspiration({ showIntro = true, showCards = true, light =
             <Reveal variant="blur" delay={160}><p className="muted">With 21+ years of expertise, we combine human insight with advanced AI to deliver smarter, faster, and more secure hiring solutions across India, UAE and the GCC region.</p></Reveal>
             <Reveal variant="up" delay={220}><ul className="checks one asp-checks">{goals.map(g => <li key={g}><CheckCircle2 size={17} />{g}</li>)}</ul></Reveal>
           </div>
-          <Reveal variant="clip" delay={140} className="aimg asp-media"><img src="/assets/aspiration.jpg" alt="Our Aspiration" />
+          <Reveal variant="clip" delay={140} className="aimg asp-media"><img src="/assets/aspiration.webp" alt="Our Aspiration" />
             <div className="goal"><Rocket size={20} /><div><b>2026 Goal</b><small>3K+ Placements</small></div></div>
             <div className="mission"><span className="m-ico"><Target size={22} /></span><div><b>Our Mission</b><small>Empowering businesses with AI-driven HR solutions</small></div></div>
           </Reveal>

@@ -1,7 +1,8 @@
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Menu, X, ChevronRight, ArrowUpRight, Linkedin, Instagram, Facebook, Youtube } from 'lucide-react'
+import { Menu, X, ChevronRight, Linkedin, Instagram, Facebook, Youtube } from 'lucide-react'
 import { nav, PORTAL_URL, socials } from '../../data/content.js'
+import CircularCtaButton from '../common/CircularCtaButton.jsx'
 
 const XIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -77,10 +78,9 @@ export default function Navbar() {
               className={({ isActive }) => (isActive ? 'active' : '')}>{t}</NavLink>
           ))}
         </nav>
-        <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary nav-cta">
-          <span>Explore Job</span>
-          <span className="nav-cta-circle" aria-hidden="true"><ArrowUpRight size={15} /></span>
-        </a>
+        <CircularCtaButton href={PORTAL_URL} size="nav" className="nav-cta">
+          Explore Job
+        </CircularCtaButton>
         <button className="burger" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
       </div>
     </header>
@@ -97,7 +97,14 @@ export default function Navbar() {
           </NavLink>
         ))}
       </nav>
-      <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary drawer-cta" onClick={() => setOpen(false)}>Explore Job</a>
+      <CircularCtaButton
+        href={PORTAL_URL}
+        size="nav"
+        className="drawer-cta"
+        onClick={() => setOpen(false)}
+      >
+        Explore Job
+      </CircularCtaButton>
       <div className="drawer-soc">
         {socials.map(([label, href]) => (
           <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>{socialIcon[label]}</a>

@@ -10,6 +10,7 @@ import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
 import Services from './pages/Services.jsx'
 import BHApp from './pages/BHApp.jsx'
+import DownloadApp from './pages/DownloadApp.jsx'
 import Partnership from './pages/Partnership.jsx'
 import Blog from './pages/Blog.jsx'
 import Contact from './pages/Contact.jsx'
@@ -55,7 +56,10 @@ export default function App() {
     let resizeTimer = 0
     const scheduleRefresh = () => {
       clearTimeout(resizeTimer)
-      resizeTimer = window.setTimeout(() => ScrollTrigger.refresh(), 180)
+      resizeTimer = window.setTimeout(() => {
+        ScrollTrigger.sort()
+        ScrollTrigger.refresh()
+      }, 180)
     }
 
     const onResize = () => {
@@ -69,7 +73,10 @@ export default function App() {
     const onOrientationChange = () => {
       prevW = window.innerWidth
       clearTimeout(resizeTimer)
-      resizeTimer = window.setTimeout(() => ScrollTrigger.refresh(), 260)
+      resizeTimer = window.setTimeout(() => {
+        ScrollTrigger.sort()
+        ScrollTrigger.refresh()
+      }, 260)
     }
 
     window.addEventListener('resize', onResize, { passive: true })
@@ -110,14 +117,17 @@ export default function App() {
 
     if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true })
     else window.scrollTo(0, 0)
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh())
+    const id = requestAnimationFrame(() => {
+      ScrollTrigger.sort()
+      ScrollTrigger.refresh()
+    })
     return () => cancelAnimationFrame(id)
   }, [pathname])
 
   useSpotlightHover(mainRef)
   return (
     <>
-      {pathname !== '/bh-app' && <ScrollProgress />}
+      {pathname !== '/bh-app' && pathname !== '/download-app' && <ScrollProgress />}
       <Navbar />
       <main key={pathname} ref={mainRef} className="page-enter">
         <Routes>
@@ -125,6 +135,7 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/bh-app" element={<BHApp />} />
+          <Route path="/download-app" element={<DownloadApp />} />
           <Route path="/partnership" element={<Partnership />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/contact" element={<Contact />} />

@@ -1,16 +1,18 @@
-import { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowUpRight } from 'lucide-react'
+import { useCallback, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import CircularCtaButton from '../components/common/CircularCtaButton.jsx'
 import { APP_STORE_URL, PLAY_STORE_URL } from '../data/content.js'
-import { IPhoneMockup, AppWelcomeScreen, AppJobsPreviewScreen, AppTrackerPreviewScreen } from '../components/bh-app/PhoneMockup.jsx'
+import { IPhoneMockup } from '../components/bh-app/PhoneMockup.jsx'
+import HeroPhoneCarousel from '../components/bh-app/HeroPhoneCarousel.jsx'
+import { HeroBentoDesktop, HeroBentoFlow } from '../components/bh-app/HeroBentoCards.jsx'
 import CategoryDock from '../components/bh-app/CategoryDock.jsx'
 import EmployersArc from '../components/bh-app/EmployersArc.jsx'
 import OnePlaceSteps from '../components/bh-app/OnePlaceSteps.jsx'
 import FaqSection from '../components/bh-app/FaqSection.jsx'
 import {
   CTA_FLOAT_ICONS,
+  HERO_BENTO_CARDS,
   ROTATING_WORDS,
   SEEKER_FEATURES,
 } from '../components/bh-app/bhAppData.js'
@@ -62,10 +64,11 @@ export default function BHApp() {
   const pageRef = useRef(null)
   const heroRef = useRef(null)
   const heroNavyBgRef = useRef(null)
+  const bentoBgRef = useRef(null)
   const heroContentRef = useRef(null)
   const rotWordRef = useRef(null)
-  const phonePosRef = useRef(null)
-  const phoneScaleRef = useRef(null)
+  const phoneSlotRef = useRef(null)
+  const phoneMotionRef = useRef(null)
   const heroGlowRef = useRef(null)
   const aboutSecRef = useRef(null)
   const seekSecRef = useRef(null)
@@ -77,6 +80,22 @@ export default function BHApp() {
   const fanRightRef = useRef(null)
   const wordTlRef = useRef(null)
   const heroInvisibleRef = useRef(false)
+  const bentoLayerRef = useRef(null)
+  const bentoSlotRefs = useRef({})
+  const bentoMotionRefs = useRef({})
+  const bentoFlowRefs = useRef({})
+
+  const registerSlotRef = useCallback((id, el) => {
+    bentoSlotRefs.current[id] = el
+  }, [])
+
+  const registerMotionRef = useCallback((id, el) => {
+    bentoMotionRefs.current[id] = el
+  }, [])
+
+  const registerFlowRef = useCallback((id, el) => {
+    bentoFlowRefs.current[id] = el
+  }, [])
 
   // Hero rotating word GSAP loop (Discover / Verify / Hire), paused when tab is hidden or copy invisible
   useEffect(() => {
@@ -145,6 +164,7 @@ export default function BHApp() {
             start: 'top 82%',
             end: 'center 48%',
             scrub: 0.45,
+            refreshPriority: 8,
           },
         })
       }
@@ -169,6 +189,7 @@ export default function BHApp() {
             end: 'top 18%',
             scrub: 0.45,
             invalidateOnRefresh: true,
+            refreshPriority: 6,
           },
         })
 
@@ -195,6 +216,7 @@ export default function BHApp() {
             end: () => (window.innerWidth < 768 ? 'top 52%' : 'center 42%'),
             scrub: 0.6,
             invalidateOnRefresh: true,
+            refreshPriority: 2,
           },
         })
 
@@ -223,31 +245,49 @@ export default function BHApp() {
       }
 
       const mm = gsap.matchMedia()
+      const navEl = document.querySelector('header.nav')
 
-      // Desktop pinned navy-to-white hero showcase (>= 768px)
-      mm.add('(min-width: 768px)', () => {
-        const navEl = document.querySelector('header.nav')
+      if (heroRef.current && navEl) {
+        heroRef.current.style.setProperty('--hero-nav-h', `${navEl.offsetHeight}px`)
+      }
+
+      // Desktop (>= 1024px wide, any viewport height): Unified CSS Grid Bento + Phone Showcase
+      mm.add('(min-width: 1024px)', () => {
         let cached = null
 
         const measureHeroMetrics = () => {
+          const vw = window.innerWidth
           const vh = window.innerHeight
           const navH = navEl ? navEl.offsetHeight : 66
-          const phoneH = phoneScaleRef.current ? phoneScaleRef.current.offsetHeight : Math.round(vh * 1.02)
-          const startY = Math.round(vh - phoneH * 0.20)
-          const availH = Math.max(420, vh - navH)
-          const targetCenterY = Math.round(navH + availH * 0.5)
-          const endY = Math.round(targetCenterY - phoneH / 2)
-          const maxAllowedH = Math.min(vh * 0.67, availH - 56)
-          const finalScale = Number(Math.min(0.68, Math.max(0.52, maxAllowedH / phoneH)).toFixed(3))
+          if (heroRef.current) {
+            heroRef.current.style.setProperty('--hero-nav-h', `${navH}px`)
+          }
+
+          // Measure untouched CSS Grid .bento-phone outer wrapper relative to hero section
+          const hRect = heroRef.current ? heroRef.current.getBoundingClientRect() : { left: 0, top: 0 }
+          const pRect = phoneSlotRef.current ? phoneSlotRef.current.getBoundingClientRect() : { left: vw * 0.4, top: navH + 24, width: 320, height: 670 }
+          const pw = pRect.width || 320
+          const ph = pRect.height || 670
+          const phoneTopRel = pRect.top - hRect.top
+          const phoneCenterXRel = pRect.left - hRect.left + pw / 2
+          const phoneCenterYRel = phoneTopRel + ph / 2
+
+          const startX = Math.round(vw / 2 - phoneCenterXRel)
+          const startScale = Number(Math.min(1.16, Math.max(1.02, (vw * 0.235) / pw)).toFixed(4))
+          const scaledStartH = ph * startScale
+          const heroContentEl = heroContentRef.current
+          const heroBottomRel = heroContentEl ? heroContentEl.offsetTop + heroContentEl.offsetHeight : vh * 0.62
+          const desiredTop = Math.max(heroBottomRel + 14, vh - navH - scaledStartH * 0.21)
+          const startY = Math.round(desiredTop - (phoneTopRel + (ph - scaledStartH) / 2))
 
           cached = {
             heroTravelY: -Math.round(vh * 0.28),
             swooshTravelY: -Math.round(vh * 0.26),
+            startX,
             startY,
-            endY,
-            finalScale,
-            glowStartY: Math.round(startY + 32),
-            glowEndY: targetCenterY,
+            startScale,
+            glowStartY: Math.round(desiredTop + 32),
+            glowEndY: Math.round(phoneCenterYRel),
           }
           return cached
         }
@@ -255,20 +295,184 @@ export default function BHApp() {
         const m = () => cached || measureHeroMetrics()
         measureHeroMetrics()
 
-        gsap.set(phonePosRef.current, {
-          xPercent: -50,
+        gsap.set(phoneMotionRef.current, {
+          x: () => m().startX,
           y: () => m().startY,
-        })
-        gsap.set(phoneScaleRef.current, {
-          scale: 1,
+          scale: () => m().startScale,
+          rotation: 0,
           transformOrigin: '50% 50%',
         })
         gsap.set(heroGlowRef.current, {
+          x: 0,
           y: () => m().glowStartY,
           scale: 0.92,
           opacity: 0.45,
           transformOrigin: '50% 50%',
         })
+        gsap.set(heroNavyBgRef.current, { opacity: 1 })
+        if (bentoBgRef.current) gsap.set(bentoBgRef.current, { opacity: 0 })
+
+        HERO_BENTO_CARDS.forEach((card) => {
+          const el = bentoMotionRefs.current[card.id]
+          if (el) {
+            gsap.set(el, {
+              xPercent: card.enterFrom.xPercent,
+              x: 0,
+              y: card.enterFrom.y,
+              rotation: card.enterFrom.rotation || 0,
+              scale: card.enterFrom.scale || 0.94,
+              opacity: 0,
+              transformOrigin: '50% 50%',
+            })
+          }
+        })
+
+        const heroTl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: () => `+=${Math.round(window.innerHeight * 3.85)}`,
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.65,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            refreshPriority: 10,
+            onRefreshInit: () => measureHeroMetrics(),
+            onUpdate: (self) => {
+              const p = self.progress
+
+              const invisible = p > 0.22
+              if (invisible !== heroInvisibleRef.current) {
+                heroInvisibleRef.current = invisible
+                if (heroContentRef.current) {
+                  heroContentRef.current.style.pointerEvents = invisible ? 'none' : 'auto'
+                }
+                if (wordTlRef.current) {
+                  if (invisible) wordTlRef.current.pause()
+                  else if (!document.hidden) wordTlRef.current.resume()
+                }
+              }
+
+              HERO_BENTO_CARDS.forEach((card) => {
+                const slotEl = bentoSlotRefs.current[card.id]
+                if (slotEl) slotEl.style.pointerEvents = p >= 0.48 ? 'auto' : 'none'
+              })
+            },
+            onLeaveBack: () => {
+              heroInvisibleRef.current = false
+              if (heroContentRef.current) heroContentRef.current.style.pointerEvents = 'auto'
+              HERO_BENTO_CARDS.forEach((card) => {
+                const slotEl = bentoSlotRefs.current[card.id]
+                if (slotEl) slotEl.style.pointerEvents = 'none'
+              })
+              if (wordTlRef.current && !document.hidden) wordTlRef.current.resume()
+            },
+          },
+        })
+
+        heroTl
+          // 0-36%: Hero copy exits, navy transitions to warm-white, phone rises & settles height in center
+          .to(heroContentRef.current, { y: () => m().heroTravelY, duration: 0.22 }, 0)
+          .to(heroContentRef.current, { opacity: 0, duration: 0.14 }, 0.05)
+          .to('.bh-swoosh-1', { y: () => m().swooshTravelY, opacity: 0, duration: 0.25 }, 0)
+          .to('.bh-swoosh-2', { y: () => Math.round(m().swooshTravelY * 0.72), opacity: 0, duration: 0.22 }, 0)
+          .to(heroNavyBgRef.current, { opacity: 0, duration: 0.16 }, 0.18)
+          .to(bentoBgRef.current, { opacity: 1, duration: 0.18 }, 0.20)
+          .to(phoneMotionRef.current, { y: 0, scale: 1, duration: 0.36 }, 0)
+          .to(
+            heroGlowRef.current,
+            {
+              y: () => m().glowEndY,
+              scale: 1.12,
+              opacity: 0.88,
+              duration: 0.36,
+            },
+            0
+          )
+          // 45-69%: Settle phone inner wrapper cleanly to exact identity { x: 0, y: 0, scale: 1 } as cards enter
+          .to(phoneMotionRef.current, { x: 0, duration: 0.24, ease: 'power2.out' }, 0.45)
+          .to(heroGlowRef.current, { x: () => Math.round(-m().startX), duration: 0.24, ease: 'power2.out' }, 0.45)
+
+        // 36-45%: Centered phone-only showcase moment
+        // 45-75%: Staggered left/right bento card entrance to exact identity { x: 0, y: 0, scale: 1, rotation: 0 }
+        const enterSchedule = {
+          'dream-job': { start: 0.45, dur: 0.18 },
+          'verified-talent': { start: 0.48, dur: 0.18 },
+          'verified-jobs': { start: 0.52, dur: 0.18 },
+          'build-career': { start: 0.55, dur: 0.18 },
+          'ai-matching': { start: 0.58, dur: 0.17 },
+        }
+        HERO_BENTO_CARDS.forEach((card) => {
+          const el = bentoMotionRefs.current[card.id]
+          const sched = enterSchedule[card.id]
+          if (el && sched) {
+            heroTl.to(
+              el,
+              {
+                xPercent: 0,
+                x: 0,
+                y: 0,
+                rotation: 0,
+                scale: 1,
+                opacity: 1,
+                duration: sched.dur,
+                ease: 'power2.out',
+              },
+              sched.start
+            )
+          }
+        })
+
+        // 75-100%: Complete interactive composition holds stationary before natural release into About
+        heroTl.to({}, { duration: 0.25 }, 0.75)
+
+        return () => {
+          heroInvisibleRef.current = false
+          if (heroContentRef.current) heroContentRef.current.style.pointerEvents = ''
+          HERO_BENTO_CARDS.forEach((card) => {
+            const slotEl = bentoSlotRefs.current[card.id]
+            if (slotEl) slotEl.style.pointerEvents = ''
+          })
+          if (wordTlRef.current && !document.hidden) wordTlRef.current.resume()
+        }
+      })
+
+      // Tablet (768px..1023px): Pinned Hero phone reveal + HeroBentoFlow below
+      mm.add('(min-width: 768px) and (max-width: 1023px)', () => {
+        let cached = null
+
+        const measureHeroMetrics = () => {
+          const vh = window.innerHeight
+          const navH = navEl ? navEl.offsetHeight : 64
+          if (heroRef.current) {
+            heroRef.current.style.setProperty('--hero-nav-h', `${navH}px`)
+          }
+          const hRect = heroRef.current ? heroRef.current.getBoundingClientRect() : { top: 0 }
+          const pRect = phoneSlotRef.current ? phoneSlotRef.current.getBoundingClientRect() : { top: navH + 24, height: vh * 0.64 }
+          const ph = pRect.height || vh * 0.64
+          const phoneTopRel = pRect.top - hRect.top
+          const startScale = 1.06
+          const desiredTop = vh - navH - ph * startScale * 0.2
+          const startY = Math.round(desiredTop - (phoneTopRel + (ph - ph * startScale) / 2))
+
+          cached = {
+            heroTravelY: -Math.round(vh * 0.28),
+            swooshTravelY: -Math.round(vh * 0.26),
+            startY,
+            startScale,
+            glowStartY: Math.round(desiredTop + 32),
+            glowEndY: Math.round(phoneTopRel + ph / 2),
+          }
+          return cached
+        }
+
+        const m = () => cached || measureHeroMetrics()
+        measureHeroMetrics()
+
+        gsap.set(phoneMotionRef.current, { x: 0, y: () => m().startY, scale: () => m().startScale, transformOrigin: '50% 50%' })
+        gsap.set(heroGlowRef.current, { x: 0, y: () => m().glowStartY, scale: 0.92, opacity: 0.45, transformOrigin: '50% 50%' })
         gsap.set(heroNavyBgRef.current, { opacity: 1 })
 
         const heroTl = gsap.timeline({
@@ -276,22 +480,19 @@ export default function BHApp() {
           scrollTrigger: {
             trigger: heroRef.current,
             start: 'top top',
-            end: () => `+=${Math.round(window.innerHeight * 2.85)}`,
+            end: () => `+=${Math.round(window.innerHeight * 2.55)}`,
             pin: true,
             pinSpacing: true,
             scrub: 0.6,
             anticipatePin: 1,
             invalidateOnRefresh: true,
-            onRefresh: () => measureHeroMetrics(),
+            refreshPriority: 10,
+            onRefreshInit: () => measureHeroMetrics(),
             onUpdate: (self) => {
-              const p = self.progress
-
-              const invisible = p > 0.34
+              const invisible = self.progress > 0.34
               if (invisible !== heroInvisibleRef.current) {
                 heroInvisibleRef.current = invisible
-                if (heroContentRef.current) {
-                  heroContentRef.current.style.pointerEvents = invisible ? 'none' : 'auto'
-                }
+                if (heroContentRef.current) heroContentRef.current.style.pointerEvents = invisible ? 'none' : 'auto'
                 if (wordTlRef.current) {
                   if (invisible) wordTlRef.current.pause()
                   else if (!document.hidden) wordTlRef.current.resume()
@@ -307,41 +508,60 @@ export default function BHApp() {
         })
 
         heroTl
-          // 1) White hero text rises beneath glass navbar & fades cleanly BEFORE navy clears
           .to(heroContentRef.current, { y: () => m().heroTravelY, duration: 0.34 }, 0)
           .to(heroContentRef.current, { opacity: 0, duration: 0.22 }, 0.09)
-          // 2) Curved swooshes drift upward & fade out smoothly
           .to('.bh-swoosh-1', { y: () => m().swooshTravelY, opacity: 0, duration: 0.40 }, 0)
           .to('.bh-swoosh-2', { y: () => Math.round(m().swooshTravelY * 0.72), opacity: 0, duration: 0.36 }, 0)
-          // 3) Crisp navy-to-white background crossfade cleanly completed by 0.50
           .to(heroNavyBgRef.current, { opacity: 0, duration: 0.20 }, 0.30)
-          // 4) Simultaneous vertical rise + zoom-out scale to complete centered phone
-          .to(phonePosRef.current, { y: () => m().endY, duration: 0.78 }, 0)
-          .to(phoneScaleRef.current, { scale: () => m().finalScale, duration: 0.72 }, 0.06)
-          // 5) Localized radial orange glow tracks phone into crisp pure-white halo
-          .to(
-            heroGlowRef.current,
-            {
-              y: () => m().glowEndY,
-              scale: 1.06,
-              opacity: 0.88,
-              duration: 0.78,
-            },
-            0
-          )
-          // 6) Hold complete uncropped phone on pure white for final ~20% before releasing pin
+          .to(phoneMotionRef.current, { y: 0, scale: 1, duration: 0.75 }, 0.02)
+          .to(heroGlowRef.current, { y: () => m().glowEndY, scale: 1.06, opacity: 0.88, duration: 0.78 }, 0)
           .to({}, { duration: 0.22 }, 0.78)
+
+        return () => {
+          heroInvisibleRef.current = false
+          if (heroContentRef.current) heroContentRef.current.style.pointerEvents = ''
+          if (wordTlRef.current && !document.hidden) wordTlRef.current.resume()
+        }
+      })
+
+      // Tablet & Mobile (< 1024px): alternating slide reveals in normal flow for HeroBentoFlow cards
+      mm.add('(max-width: 1023px)', () => {
+        HERO_BENTO_CARDS.forEach((card, idx) => {
+          const el = bentoFlowRefs.current[card.id]
+          if (!el) return
+          const fromX = idx % 2 === 0 ? -24 : 24
+          gsap.fromTo(
+            el,
+            { x: fromX, y: 18, opacity: 0 },
+            {
+              x: 0,
+              y: 0,
+              opacity: 1,
+              duration: 0.6,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 94%',
+                end: 'top 76%',
+                scrub: 0.4,
+                refreshPriority: 9,
+              },
+            }
+          )
+        })
       })
 
       // Mobile (< 768px): fade-up for hero phone, no pin
       mm.add('(max-width: 767px)', () => {
-        gsap.from(phonePosRef.current, {
-          y: 32,
-          opacity: 0,
-          duration: 0.75,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        })
+        if (phoneMotionRef.current) {
+          gsap.from(phoneMotionRef.current, {
+            y: 28,
+            opacity: 0,
+            duration: 0.7,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          })
+        }
       })
     }, pageRef)
 
@@ -350,20 +570,65 @@ export default function BHApp() {
       ScrollTrigger.refresh()
     })
 
+    // Refresh ScrollTrigger whenever navbar height changes or browser zoom / visualViewport resizes
+    let vvTimer = 0
+    const scheduleRefresh = () => {
+      clearTimeout(vvTimer)
+      vvTimer = window.setTimeout(() => {
+        ScrollTrigger.refresh()
+      }, 90)
+    }
+
+    const navEl = document.querySelector('header.nav')
+    const navRo =
+      navEl && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (heroRef.current) {
+              heroRef.current.style.setProperty('--hero-nav-h', `${navEl.offsetHeight}px`)
+            }
+            scheduleRefresh()
+          })
+        : null
+    if (navRo && navEl) navRo.observe(navEl)
+
+    const vv = window.visualViewport
+    if (vv) vv.addEventListener('resize', scheduleRefresh, { passive: true })
+
     if (document.fonts?.ready) {
-      document.fonts.ready.then(() => ScrollTrigger.refresh())
+      document.fonts.ready.then(() => {
+        ScrollTrigger.sort()
+        ScrollTrigger.refresh()
+      })
     }
 
     return () => {
       cancelAnimationFrame(rafId)
+      clearTimeout(vvTimer)
+      navRo?.disconnect()
+      if (vv) vv.removeEventListener('resize', scheduleRefresh)
       ctx.revert()
     }
   }, [])
 
   return (
     <div ref={pageRef} className="bh-page">
-      {/* 1. NAVY-TO-WHITE PINNED HERO */}
+      {/* 1. NAVY-TO-WARM-WHITE PINNED HERO & BENTO SHOWCASE */}
       <section ref={heroRef} className="bh-hero" aria-labelledby="bh-hero-title">
+        <div ref={bentoBgRef} className="bh-hero-bento-bg" aria-hidden="true">
+          <span className="bh-bg-blob is-left" />
+          <span className="bh-bg-blob is-right" />
+          <span className="bh-bg-blob is-center" />
+          <svg className="bh-bg-rings is-left" viewBox="0 0 360 360" fill="none">
+            <circle cx="150" cy="180" r="105" stroke="rgba(245,130,11,0.12)" strokeWidth="1.5" />
+            <circle cx="150" cy="180" r="138" stroke="rgba(245,130,11,0.09)" strokeWidth="1.5" />
+            <circle cx="150" cy="180" r="170" stroke="rgba(245,130,11,0.06)" strokeWidth="1.5" />
+          </svg>
+          <svg className="bh-bg-rings is-right" viewBox="0 0 360 360" fill="none">
+            <circle cx="210" cy="180" r="105" stroke="rgba(245,130,11,0.12)" strokeWidth="1.5" />
+            <circle cx="210" cy="180" r="138" stroke="rgba(245,130,11,0.09)" strokeWidth="1.5" />
+            <circle cx="210" cy="180" r="170" stroke="rgba(245,130,11,0.06)" strokeWidth="1.5" />
+          </svg>
+        </div>
         <div ref={heroNavyBgRef} className="bh-hero-navy-bg" aria-hidden="true" />
         <svg className="bh-swoosh-1" viewBox="0 0 1440 700" preserveAspectRatio="none" fill="none" aria-hidden="true">
           <defs>
@@ -432,26 +697,26 @@ export default function BHApp() {
           </div>
         </div>
 
-        {/* Centered orange ambient glow + separate nested position & scale phone wrappers */}
-        <div className="bh-hero-phone-stage">
-          <div ref={heroGlowRef} className="bh-hero-glow" aria-hidden="true" />
+        {/* Centered orange ambient glow behind unified 3-column bento grid */}
+        <div ref={heroGlowRef} className="bh-hero-glow" aria-hidden="true" />
 
-          <div ref={phonePosRef} className="hero-phone-position">
-            <div ref={phoneScaleRef} className="hero-phone-scale">
-              <IPhoneMockup className="bh-hero-device">
-                <img
-                  src="/assets/home-screen-bh-app.jpg"
-                  alt="Brainhunter App Home Screen"
-                  width={1080}
-                  height={2264}
-                  decoding="async"
-                  className="bh-phone-shot"
-                />
-              </IPhoneMockup>
-            </div>
-          </div>
+        {/* Unified 3-column Bento + Phone Grid (shared CSS composition height) */}
+        <div ref={bentoLayerRef} className="bh-hero-bento-layer bento-showcase">
+          <HeroBentoDesktop
+            registerSlotRef={registerSlotRef}
+            registerMotionRef={registerMotionRef}
+            phoneSlotRef={phoneSlotRef}
+            phoneMotionRef={phoneMotionRef}
+          >
+            <IPhoneMockup className="bh-hero-device" showStatus={false}>
+              <HeroPhoneCarousel />
+            </IPhoneMockup>
+          </HeroBentoDesktop>
         </div>
       </section>
+
+      {/* Tablet & Mobile (<1024px): natural-flow responsive bento showcase */}
+      <HeroBentoFlow registerFlowRef={registerFlowRef} />
 
       {/* 2. ABOUT BRAINHUNTER (Pure white editorial word-by-word reveal) */}
       <section ref={aboutSecRef} className="bh-sec bh-what-sec" aria-label="About Brainhunter App">
@@ -469,10 +734,9 @@ export default function BHApp() {
                 ))
               )}
             </p>
-            <Link to="/about" className="bh-pill-btn">
-              <span>Who we are</span>
-              <span className="bh-pill-circle" aria-hidden="true"><ArrowUpRight size={17} /></span>
-            </Link>
+            <CircularCtaButton to="/about" size="lg">
+              Who we are
+            </CircularCtaButton>
           </div>
         </div>
       </section>
@@ -559,18 +823,39 @@ export default function BHApp() {
         <div className="bh-fan-clip">
           <div ref={ctaFanStageRef} className="bh-fan-stage">
             <div ref={fanLeftRef} className="bh-fan-phone bh-fan-left">
-              <IPhoneMockup className="bh-cta-phone">
-                <AppJobsPreviewScreen />
+              <IPhoneMockup className="bh-cta-phone" showStatus={false}>
+                <img
+                  src="/assets/S 1.png"
+                  alt="Brainhunter App Let Your Talent Shine Screen"
+                  width={1720}
+                  height={3728}
+                  decoding="async"
+                  className="bh-phone-shot"
+                />
               </IPhoneMockup>
             </div>
             <div ref={fanCenterRef} className="bh-fan-phone bh-fan-center">
-              <IPhoneMockup className="bh-cta-phone">
-                <AppWelcomeScreen />
+              <IPhoneMockup className="bh-cta-phone" showStatus={false}>
+                <img
+                  src="/assets/Welcome 1.png"
+                  alt="Brainhunter App Welcome Screen"
+                  width={1720}
+                  height={3728}
+                  decoding="async"
+                  className="bh-phone-shot"
+                />
               </IPhoneMockup>
             </div>
             <div ref={fanRightRef} className="bh-fan-phone bh-fan-right">
-              <IPhoneMockup className="bh-cta-phone">
-                <AppTrackerPreviewScreen />
+              <IPhoneMockup className="bh-cta-phone" showStatus={false}>
+                <img
+                  src="/assets/T 1.png"
+                  alt="Brainhunter App Your Career Starts Here Screen"
+                  width={1720}
+                  height={3728}
+                  decoding="async"
+                  className="bh-phone-shot"
+                />
               </IPhoneMockup>
             </div>
           </div>

@@ -3,6 +3,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'vite'
 import { SEO_ROUTES } from '../src/data/seoRoutes.js'
+import { PLAY_STORE_URL, APP_STORE_URL } from '../src/config/appLinks.js'
 
 const ROOT = process.cwd()
 const DIST = path.join(ROOT, 'dist')
@@ -47,6 +48,10 @@ try {
       /<link rel="canonical" href="[^"]*"\s*\/?>/i,
       `<link rel="canonical" href="${escHtml(r.canonical)}"/>`
     )
+    if (r.route === '/download-app') {
+      const earlyRedirectScript = `<script>(function(){try{var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(nav&&nav.type==='back_forward')return;var ua=navigator.userAgent||'';var p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';var t=Number(navigator.maxTouchPoints||0);var isAndroid=/^android$/i.test(p)||/android/i.test(ua);var isIos=/^ios$/i.test(p)||/iphone|ipad|ipod/i.test(ua);var isWin=/^windows$/i.test(p)||/windows|win32|win64|wow64/i.test(ua);var isMac=/^macos$/i.test(p)||/^macintel$/i.test(p)||/macintosh|mac os x/i.test(ua);var isIpadOs=!isWin&&isMac&&(t>1||(t>0&&('ontouchend' in document||'ontouchstart' in navigator)));var target=isAndroid?${JSON.stringify(PLAY_STORE_URL)}:(isIos||isIpadOs)?${JSON.stringify(APP_STORE_URL)}:'';if(target){document.documentElement.setAttribute('data-bh-redirect',isAndroid?'android':'ios');window.__bhDlPreRedirect=window.setTimeout(function(){window.location.replace(target);},200);}}catch(e){}})();</script>`
+      html = html.replace('</head>', `${earlyRedirectScript}</head>`)
+    }
     fs.writeFileSync(path.join(DIST, r.file), html, 'utf-8')
     console.log(`Prerendered ${r.route} -> dist/${r.file} (${appHtml.length} chars)`)
   }

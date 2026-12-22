@@ -32,6 +32,14 @@ export const SEO_ROUTES = [
     canonical: 'https://brainhunter.in/bh-app',
   },
   {
+    route: '/download-app',
+    file: 'download-app.html',
+    title: 'Download Brainhunter App | Android & iOS',
+    description:
+      'Download the Brainhunter App for Android and iOS. Discover verified jobs, connect with employers and build your career.',
+    canonical: 'https://brainhunter.in/download-app',
+  },
+  {
     route: '/partnership',
     file: 'partnership.html',
     title: 'Recruitment & Hiring Partner in India | Brainhunter',

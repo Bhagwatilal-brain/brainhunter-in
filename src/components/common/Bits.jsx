@@ -1,6 +1,5 @@
-import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
 import Icon from './Icon.jsx'
+import CircularCtaButton from './CircularCtaButton.jsx'
 
 export const Tag = ({ children, dark }) => <span className={dark ? 'tag tag-dark' : 'tag'}>{children}</span>
 export const Title = ({ light, dark, accent, center }) => (
@@ -15,4 +14,4 @@ export const PageHero = ({ tag, icon, title, accent, text }) => (
 export const Card = ({ icon, title, text }) => (
   <div className="card"><span className="ico"><Icon name={icon} /></span><h3>{title}</h3><p>{text}</p></div>
 )
-export const Cta = ({ to, children }) => <Link to={to} className="btn btn-primary">{children} <ArrowRight size={16} /></Link>
+export const Cta = ({ to, children }) => <CircularCtaButton to={to}>{children}</CircularCtaButton>
