@@ -1,14 +1,14 @@
-// Lightweight ISO/IEC 18004 QR Code matrix generator (Byte mode, ECC-M, Versions 1..6)
+// Lightweight ISO/IEC 18004 QR Code matrix generator (Byte mode, ECC-Q, Versions 1..6)
 // Produces a clean square boolean matrix (true = dark module) with zero external dependencies.
 
 const VERSION_SPECS = [
-  // [version, size, totalDataCodewords_M, eccCodewordsPerBlock_M, blocks_M, alignCenters]
-  [1, 21, 16, 10, 1, []],
-  [2, 25, 28, 16, 1, [6, 18]],
-  [3, 29, 44, 26, 1, [6, 22]],
-  [4, 33, 64, 18, 2, [6, 26]],
-  [5, 37, 86, 24, 2, [6, 30]],
-  [6, 41, 108, 16, 4, [6, 34]],
+  // [version, size, totalDataCw_Q, eccPerBlock_Q, group1Blocks, group1DataLen, group2Blocks, group2DataLen, alignCenters]
+  [1, 21, 13, 13, 1, 13, 0, 0, []],
+  [2, 25, 22, 22, 1, 22, 0, 0, [6, 18]],
+  [3, 29, 34, 18, 2, 17, 0, 0, [6, 22]],
+  [4, 33, 48, 26, 2, 24, 0, 0, [6, 26]],
+  [5, 37, 62, 18, 2, 15, 2, 16, [6, 30]],
+  [6, 41, 76, 24, 4, 19, 0, 0, [6, 34]],
 ]
 
 const GF_EXP = new Uint8Array(512)
@@ -72,10 +72,10 @@ function chooseSpec(byteLen) {
   for (const spec of VERSION_SPECS) {
     if (byteLen + 2 <= spec[2]) return spec
   }
-  throw new Error('QR payload exceeds supported Version 1-6 ECC-M length')
+  throw new Error('QR payload exceeds supported Version 1-6 ECC-Q length')
 }
 
-function buildCodewords(bytes, totalDataCw, eccPerBlock, numBlocks) {
+function buildCodewords(bytes, totalDataCw, eccPerBlock, g1Blocks, g1Len, g2Blocks, g2Len) {
   const bits = []
   const pushBits = (val, len) => {
     for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1)
@@ -103,22 +103,31 @@ function buildCodewords(bytes, totalDataCw, eccPerBlock, numBlocks) {
     dataCw.push(val)
   }
 
-  // Split into numBlocks equal blocks (all Version 1..6 ECC-M blocks divide evenly!)
-  const blockLen = Math.floor(totalDataCw / numBlocks)
   const dataBlocks = []
   const eccBlocks = []
-  for (let i = 0; i < numBlocks; i++) {
-    const blk = dataCw.slice(i * blockLen, (i + 1) * blockLen)
+  let offset = 0
+  for (let i = 0; i < g1Blocks; i++) {
+    const blk = dataCw.slice(offset, offset + g1Len)
+    offset += g1Len
+    dataBlocks.push(blk)
+    eccBlocks.push(rsRemainder(blk, eccPerBlock))
+  }
+  for (let i = 0; i < g2Blocks; i++) {
+    const blk = dataCw.slice(offset, offset + g2Len)
+    offset += g2Len
     dataBlocks.push(blk)
     eccBlocks.push(rsRemainder(blk, eccPerBlock))
   }
 
+  const maxDataLen = Math.max(g1Len, g2Len)
   const interleaved = []
-  for (let c = 0; c < blockLen; c++) {
-    for (let b = 0; b < numBlocks; b++) interleaved.push(dataBlocks[b][c])
+  for (let c = 0; c < maxDataLen; c++) {
+    for (let b = 0; b < dataBlocks.length; b++) {
+      if (c < dataBlocks[b].length) interleaved.push(dataBlocks[b][c])
+    }
   }
   for (let c = 0; c < eccPerBlock; c++) {
-    for (let b = 0; b < numBlocks; b++) interleaved.push(eccBlocks[b][c])
+    for (let b = 0; b < eccBlocks.length; b++) interleaved.push(eccBlocks[b][c])
   }
   return interleaved
 }
@@ -217,8 +226,8 @@ function placeDataBits(grid, codewords) {
 }
 
 function writeFormatInfo(grid, mask) {
-  // ECC level M = 00 -> data = (0b00 << 3) | mask
-  const data = mask & 7
+  // ECC level Q = 11 -> data = (0b11 << 3) | mask
+  const data = (0b11 << 3) | (mask & 7)
   let rem = data << 10
   for (let i = 14; i >= 10; i--) {
     if ((rem >> i) & 1) rem ^= 0x537 << (i - 10)
@@ -318,8 +327,9 @@ function scorePenalty(modules) {
 
 export function generateQrMatrix(text) {
   const bytes = utf8Bytes(text)
-  const [, size, totalDataCw, eccPerBlock, numBlocks, alignCenters] = chooseSpec(bytes.length)
-  const codewords = buildCodewords(bytes, totalDataCw, eccPerBlock, numBlocks)
+  const [, size, totalDataCw, eccPerBlock, g1Blocks, g1Len, g2Blocks, g2Len, alignCenters] =
+    chooseSpec(bytes.length)
+  const codewords = buildCodewords(bytes, totalDataCw, eccPerBlock, g1Blocks, g1Len, g2Blocks, g2Len)
 
   let bestPenalty = Infinity
   let bestModules = null
