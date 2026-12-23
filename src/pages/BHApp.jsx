@@ -618,11 +618,11 @@ export default function BHApp() {
     const navRo =
       navEl && typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => {
-            if (heroRef.current) {
-              heroRef.current.style.setProperty('--hero-nav-h', `${navEl.offsetHeight}px`)
-            }
-            scheduleRefresh()
-          })
+          if (heroRef.current) {
+            heroRef.current.style.setProperty('--hero-nav-h', `${navEl.offsetHeight}px`)
+          }
+          scheduleRefresh()
+        })
         : null
     if (navRo && navEl) navRo.observe(navEl)
 
