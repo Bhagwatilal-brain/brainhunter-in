@@ -1,14 +1,14 @@
-// Lightweight ISO/IEC 18004 QR Code matrix generator (Byte mode, ECC-Q, Versions 1..6)
+// Lightweight ISO/IEC 18004 QR Code matrix generator (Byte mode, ECC-H, Versions 1..6)
 // Produces a clean square boolean matrix (true = dark module) with zero external dependencies.
 
 const VERSION_SPECS = [
-  // [version, size, totalDataCw_Q, eccPerBlock_Q, group1Blocks, group1DataLen, group2Blocks, group2DataLen, alignCenters]
-  [1, 21, 13, 13, 1, 13, 0, 0, []],
-  [2, 25, 22, 22, 1, 22, 0, 0, [6, 18]],
-  [3, 29, 34, 18, 2, 17, 0, 0, [6, 22]],
-  [4, 33, 48, 26, 2, 24, 0, 0, [6, 26]],
-  [5, 37, 62, 18, 2, 15, 2, 16, [6, 30]],
-  [6, 41, 76, 24, 4, 19, 0, 0, [6, 34]],
+  // [version, size, totalDataCw_H, eccPerBlock_H, group1Blocks, group1DataLen, group2Blocks, group2DataLen, alignCenters]
+  [1, 21, 9, 17, 1, 9, 0, 0, []],
+  [2, 25, 16, 28, 1, 16, 0, 0, [6, 18]],
+  [3, 29, 26, 22, 2, 13, 0, 0, [6, 22]],
+  [4, 33, 36, 16, 4, 9, 0, 0, [6, 26]],
+  [5, 37, 46, 22, 2, 11, 2, 12, [6, 30]],
+  [6, 41, 60, 28, 4, 15, 0, 0, [6, 34]],
 ]
 
 const GF_EXP = new Uint8Array(512)
@@ -72,7 +72,7 @@ function chooseSpec(byteLen) {
   for (const spec of VERSION_SPECS) {
     if (byteLen + 2 <= spec[2]) return spec
   }
-  throw new Error('QR payload exceeds supported Version 1-6 ECC-Q length')
+  throw new Error('QR payload exceeds supported Version 1-6 ECC-H length')
 }
 
 function buildCodewords(bytes, totalDataCw, eccPerBlock, g1Blocks, g1Len, g2Blocks, g2Len) {
@@ -226,8 +226,8 @@ function placeDataBits(grid, codewords) {
 }
 
 function writeFormatInfo(grid, mask) {
-  // ECC level Q = 11 -> data = (0b11 << 3) | mask
-  const data = (0b11 << 3) | (mask & 7)
+  // ECC level H = 10 -> data = (0b10 << 3) | mask
+  const data = (0b10 << 3) | (mask & 7)
   let rem = data << 10
   for (let i = 14; i >= 10; i--) {
     if ((rem >> i) & 1) rem ^= 0x537 << (i - 10)
