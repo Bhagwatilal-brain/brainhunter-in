@@ -11,12 +11,17 @@ if (typeof window !== 'undefined') {
 
 export default function OnePlaceSteps() {
   const stageRef = useRef(null)
+  const railRef = useRef(null)
   const screenRefs = useRef([])
   const copyRefs = useRef([])
   const capsuleRef = useRef(null)
+  const iconWrapRef = useRef(null)
   const slotRefs = useRef([])
   const stRef = useRef(null)
+  const capTlRef = useRef(null)
+  const activeIdxRef = useRef(0)
   const [deskActiveIdx, setDeskActiveIdx] = useState(0)
+  const [capsuleIconIdx, setCapsuleIconIdx] = useState(0)
 
   // Preload & decode showcase visuals ahead of pin
   useEffect(() => {
@@ -41,11 +46,57 @@ export default function OnePlaceSteps() {
       stage.style.setProperty('--nav-h', `${getNavH()}px`)
     }
 
-    const getSlotY = (idx) => {
-      const slot = slotRefs.current[idx]
+    const getStepHeight = () => {
+      const rail = railRef.current
+      if (rail) {
+        const rh = rail.getBoundingClientRect().height
+        if (rh > 0) return rh / ONE_PLACE_STEPS.length
+      }
       const cap = capsuleRef.current
-      if (!slot || !cap) return idx * 48
-      return Math.round(slot.offsetTop + slot.offsetHeight / 2 - cap.offsetHeight / 2)
+      if (cap) {
+        const ch = cap.getBoundingClientRect().height
+        if (ch > 0) return ch
+      }
+      return 56
+    }
+
+    const animateSliderToStep = (nextIdx, immediate = false) => {
+      const cap = capsuleRef.current
+      const iconEl = iconWrapRef.current
+      const targetY = nextIdx * getStepHeight()
+
+      if (capTlRef.current) {
+        capTlRef.current.kill()
+        capTlRef.current = null
+      }
+
+      if (immediate) {
+        setCapsuleIconIdx(nextIdx)
+        if (cap) gsap.set(cap, { y: targetY })
+        if (iconEl) gsap.set(iconEl, { opacity: 1 })
+        return
+      }
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          capTlRef.current = null
+        },
+      })
+      capTlRef.current = tl
+
+      // 1. Fade out previous white icon
+      if (iconEl) {
+        tl.to(iconEl, { opacity: 0, duration: 0.1, ease: 'power1.out' }, 0)
+      }
+      // 2. Slide single persistent capsule vertically via translateY(activeIndex * stepHeight)
+      if (cap) {
+        tl.to(cap, { y: targetY, duration: 0.38, ease: 'power2.inOut' }, 0.04)
+      }
+      // 3. Swap icon while faded, then 4. Fade in new white icon as capsule arrives
+      tl.call(() => setCapsuleIconIdx(nextIdx), null, 0.12)
+      if (iconEl) {
+        tl.to(iconEl, { opacity: 1, duration: 0.16, ease: 'power1.inOut' }, 0.24)
+      }
     }
 
     const resetStepsVisuals = () => {
@@ -55,33 +106,36 @@ export default function OnePlaceSteps() {
       copyRefs.current.forEach((el, i) => {
         if (el) gsap.set(el, { opacity: i === 0 ? 1 : 0, y: i === 0 ? 0 : 10 })
       })
-      if (capsuleRef.current) gsap.set(capsuleRef.current, { y: () => getSlotY(0) })
+      activeIdxRef.current = 0
+      setDeskActiveIdx(0)
+      animateSliderToStep(0, true)
+    }
+
+    const syncSliderFromProgress = (p) => {
+      const idx = p < 0.21 ? 0 : p < 0.46 ? 1 : p < 0.71 ? 2 : 3
+      if (idx !== activeIdxRef.current) {
+        activeIdxRef.current = idx
+        setDeskActiveIdx(idx)
+        animateSliderToStep(idx, false)
+      }
     }
 
     const buildStepTimeline = (tl) => {
       // 0–17%: Step 1 | 17–25%: 1 -> 2
       tl.fromTo(copyRefs.current[0], { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: 0.025 }, 0.17)
         .fromTo(screenRefs.current[0], { opacity: 1, y: 0 }, { opacity: 0, y: -8, duration: 0.025 }, 0.185)
-        .fromTo(
-          capsuleRef.current,
-          { y: () => getSlotY(0) },
-          { y: () => getSlotY(1), duration: 0.045, ease: 'power2.inOut' },
-          0.185
-        )
         .fromTo(screenRefs.current[1], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.205)
         .fromTo(copyRefs.current[1], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.22)
 
         // 25–42%: Step 2 | 42–50%: 2 -> 3
         .to(copyRefs.current[1], { opacity: 0, y: -10, duration: 0.025 }, 0.42)
         .to(screenRefs.current[1], { opacity: 0, y: -8, duration: 0.025 }, 0.435)
-        .to(capsuleRef.current, { y: () => getSlotY(2), duration: 0.045, ease: 'power2.inOut' }, 0.435)
         .fromTo(screenRefs.current[2], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.455)
         .fromTo(copyRefs.current[2], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.47)
 
         // 50–67%: Step 3 | 67–75%: 3 -> 4
         .to(copyRefs.current[2], { opacity: 0, y: -10, duration: 0.025 }, 0.67)
         .to(screenRefs.current[2], { opacity: 0, y: -8, duration: 0.025 }, 0.685)
-        .to(capsuleRef.current, { y: () => getSlotY(3), duration: 0.045, ease: 'power2.inOut' }, 0.685)
         .fromTo(screenRefs.current[3], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.03 }, 0.705)
         .fromTo(copyRefs.current[3], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.03 }, 0.72)
     }
@@ -92,15 +146,6 @@ export default function OnePlaceSteps() {
     mm.add('(min-width: 1024px)', () => {
       syncNavVar()
       resetStepsVisuals()
-
-      let lastIdx = 0
-      const updateActiveIcon = (p) => {
-        const idx = p < 0.21 ? 0 : p < 0.46 ? 1 : p < 0.71 ? 2 : 3
-        if (idx !== lastIdx) {
-          lastIdx = idx
-          setDeskActiveIdx(idx)
-        }
-      }
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
@@ -115,7 +160,12 @@ export default function OnePlaceSteps() {
           invalidateOnRefresh: true,
           refreshPriority: 4,
           onRefreshInit: () => syncNavVar(),
-          onUpdate: (self) => updateActiveIcon(self.progress),
+          onRefresh: () => {
+            if (!capTlRef.current && capsuleRef.current) {
+              gsap.set(capsuleRef.current, { y: activeIdxRef.current * getStepHeight() })
+            }
+          },
+          onUpdate: (self) => syncSliderFromProgress(self.progress),
         },
       })
       stRef.current = tl.scrollTrigger
@@ -126,6 +176,10 @@ export default function OnePlaceSteps() {
         .to({}, { duration: 0.001 }, 1)
 
       return () => {
+        if (capTlRef.current) {
+          capTlRef.current.kill()
+          capTlRef.current = null
+        }
         stRef.current = null
       }
     })
@@ -145,15 +199,6 @@ export default function OnePlaceSteps() {
         return Math.round(baseH * 1.95)
       }
       let stableTravelDist = measureStageTravel()
-
-      let lastIdx = 0
-      const updateActiveIcon = (p) => {
-        const idx = p < 0.21 ? 0 : p < 0.46 ? 1 : p < 0.71 ? 2 : 3
-        if (idx !== lastIdx) {
-          lastIdx = idx
-          setDeskActiveIdx(idx)
-        }
-      }
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
@@ -178,7 +223,12 @@ export default function OnePlaceSteps() {
               stableTravelDist = measureStageTravel()
             }
           },
-          onUpdate: (self) => updateActiveIcon(self.progress),
+          onRefresh: () => {
+            if (!capTlRef.current && capsuleRef.current) {
+              gsap.set(capsuleRef.current, { y: activeIdxRef.current * getStepHeight() })
+            }
+          },
+          onUpdate: (self) => syncSliderFromProgress(self.progress),
         },
       })
       stRef.current = tl.scrollTrigger
@@ -188,6 +238,10 @@ export default function OnePlaceSteps() {
       tl.to({}, { duration: 0.28 }, 0.72)
 
       return () => {
+        if (capTlRef.current) {
+          capTlRef.current.kill()
+          capTlRef.current = null
+        }
         stRef.current = null
       }
     })
@@ -196,7 +250,6 @@ export default function OnePlaceSteps() {
     mm.add('(max-width: 1023px) and (max-height: 499px)', () => {
       syncNavVar()
       resetStepsVisuals()
-      setDeskActiveIdx(0)
       stRef.current = null
     })
 
@@ -207,13 +260,16 @@ export default function OnePlaceSteps() {
 
     return () => {
       cancelAnimationFrame(rafId)
+      if (capTlRef.current) {
+        capTlRef.current.kill()
+        capTlRef.current = null
+      }
       mm.revert()
       stRef.current = null
     }
   }, [])
 
   const jumpToStep = (idx) => {
-    setDeskActiveIdx(idx)
     const st = stRef.current
     if (st) {
       const stopProgress = [0.08, 0.33, 0.58, 0.85][idx] ?? 0
@@ -224,18 +280,21 @@ export default function OnePlaceSteps() {
         window.scrollTo({ top: targetY, behavior: 'smooth' })
       }
     } else {
+      activeIdxRef.current = idx
+      setDeskActiveIdx(idx)
+      setCapsuleIconIdx(idx)
       screenRefs.current.forEach((el, i) => {
         if (el) gsap.to(el, { opacity: i === idx ? 1 : 0, y: i === idx ? 0 : 8, duration: 0.25 })
       })
       copyRefs.current.forEach((el, i) => {
         if (el) gsap.to(el, { opacity: i === idx ? 1 : 0, y: i === idx ? 0 : 8, duration: 0.25 })
       })
-      const slot = slotRefs.current[idx]
       const cap = capsuleRef.current
-      if (slot && cap) {
+      if (cap) {
+        const stepH = cap.offsetHeight || 56
         gsap.to(cap, {
-          y: Math.round(slot.offsetTop + slot.offsetHeight / 2 - cap.offsetHeight / 2),
-          duration: 0.3,
+          y: idx * stepH,
+          duration: 0.38,
           ease: 'power2.inOut',
         })
       }
@@ -258,10 +317,12 @@ export default function OnePlaceSteps() {
         <div className="bh-oneplace-track-layout">
           {/* Persistent stationary iPhone frame at ~41% vw + anchored left vertical progress track */}
           <div className="bh-oneplace-phone-col">
-            <div className="bh-rail" role="tablist" aria-label="Onboarding steps">
+            <div ref={railRef} className="bh-rail" role="tablist" aria-label="Onboarding steps">
               <div className="bh-rail-track" aria-hidden="true" />
               <div ref={capsuleRef} className="bh-rail-capsule" aria-hidden="true">
-                <Icon name={ONE_PLACE_STEPS[deskActiveIdx]?.iconName} size={20} />
+                <span ref={iconWrapRef} className="bh-rail-capsule-icon">
+                  <Icon name={ONE_PLACE_STEPS[capsuleIconIdx]?.iconName} size={16} />
+                </span>
               </div>
               {ONE_PLACE_STEPS.map((s, idx) => (
                 <button
