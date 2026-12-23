@@ -699,13 +699,11 @@ export default function BHApp() {
               <span className="bh-rot-slot" aria-live="polite">
                 <span className="bh-rot-sizer" aria-hidden="true">
                   <span>{LONGEST_ROTATING_WORD}</span>
-                  <span>.</span>
                 </span>
                 <span ref={rotWordRef} className="bh-rot-active">
                   <span ref={rotPhraseRef} className="bh-rot-phrase">
                     {ROTATING_WORDS[0]}
                   </span>
-                  <span className="bh-rot-dot">.</span>
                 </span>
               </span>
             </span>
