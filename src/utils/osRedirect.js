@@ -60,12 +60,32 @@ function maxTouchSupport(nav, maxTouchPoints, doc) {
   return Boolean(nav && 'ontouchstart' in nav)
 }
 
+const TRUSTED_STORE_HOSTS = new Set(['play.google.com', 'apps.apple.com'])
+
+/**
+ * Validate redirect targets strictly using URL parsing:
+ * permits only HTTPS URLs on trusted Brainhunter app store hosts or safe same-origin paths.
+ */
+export function isTrustedRedirectTarget(rawTarget) {
+  if (typeof rawTarget !== 'string' || !rawTarget.trim()) return false
+  const trimmed = rawTarget.trim()
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('\\')) {
+    return true
+  }
+  try {
+    const parsed = new URL(trimmed)
+    return parsed.protocol === 'https:' && TRUSTED_STORE_HOSTS.has(parsed.hostname.toLowerCase())
+  } catch {
+    return false
+  }
+}
+
 /**
  * Resolve destination store URL and auto-redirect decision for a given environment.
  */
 export function resolveAppDownloadTarget(env) {
   const os = detectOperatingSystem(env)
-  if (os === 'android') {
+  if (os === 'android' && isTrustedRedirectTarget(APP_DOWNLOAD_URLS.playStore)) {
     return {
       os,
       store: 'playStore',
@@ -74,7 +94,7 @@ export function resolveAppDownloadTarget(env) {
       shouldRedirect: true,
     }
   }
-  if (os === 'ios') {
+  if (os === 'ios' && isTrustedRedirectTarget(APP_DOWNLOAD_URLS.appStore)) {
     return {
       os,
       store: 'appStore',

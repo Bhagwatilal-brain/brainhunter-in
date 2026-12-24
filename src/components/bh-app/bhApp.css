@@ -1297,11 +1297,12 @@
   inset: 0;
   border-radius: 44px 44px 0 0;
   background: linear-gradient(180deg,
-      #FFA25B 0%,
-      #FFC291 22%,
-      #FFE1C8 48%,
-      #FFF5EC 70%,
-      #FFFFFF 85%,
+      #FF943D 0%,
+      #FFA653 18%,
+      #FFB675 35%,
+      #FFD0A3 55%,
+      #FFE1C5 70%,
+      #FFF4E9 85%,
       #FFFFFF 100%);
   pointer-events: none;
   z-index: 0;
@@ -1325,14 +1326,24 @@
 }
 
 .bh-seek-left h2 {
-  color: var(--bh-navy);
+  color: #0B2045;
   margin-bottom: 16px;
+}
+
+.bh-seek-left h2 em {
+  color: #0B2045;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: rgba(11, 32, 69, 0.42);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
 }
 
 .bh-seek-left p {
   font-size: clamp(16px, 1.1vw, 18px);
   line-height: 1.65;
-  color: #334155;
+  color: #1D2939;
+  font-weight: 500;
   max-width: 420px;
 }
 
@@ -1354,20 +1365,20 @@
   height: 132px;
   object-fit: contain;
   margin-bottom: 20px;
-  filter: drop-shadow(0 14px 24px rgba(10, 31, 68, 0.14));
+  filter: drop-shadow(0 12px 20px rgba(11, 32, 69, 0.14));
 }
 
 .bh-seeker-item h3 {
   font-size: clamp(20px, 1.5vw, 24px);
   font-weight: 700;
-  color: var(--bh-navy);
+  color: #0B2045;
   margin-bottom: 8px;
 }
 
 .bh-seeker-item p {
   font-size: clamp(16px, 1.05vw, 17.5px);
   line-height: 1.62;
-  color: #475569;
+  color: #344054;
 }
 
 /* =========================================================
