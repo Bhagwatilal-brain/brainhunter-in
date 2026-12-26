@@ -14,7 +14,14 @@ import DownloadApp from './pages/DownloadApp.jsx'
 import Partnership from './pages/Partnership.jsx'
 import Blog from './pages/Blog.jsx'
 import Contact from './pages/Contact.jsx'
+import NotFound from './pages/NotFound.jsx'
 import { SEO_ROUTE_MAP } from './data/seoRoutes.js'
+
+const NOT_FOUND_META = {
+  title: '404 - Page Not Found | Brainhunter',
+  description:
+    'The page you are looking for could not be found on Brainhunter. Explore our recruitment services, BH App, or contact our team.',
+}
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger)
@@ -95,8 +102,10 @@ export default function App() {
 
   useEffect(() => {
     const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
-    const canonicalHref = `https://brainhunter.in${cleanPath}`
-    const meta = SEO_ROUTE_MAP[cleanPath] || SEO_ROUTE_MAP['/']
+    const matchedRoute = SEO_ROUTE_MAP[cleanPath]
+    const isNotFound = !matchedRoute
+    const canonicalHref = `https://brainhunter.in${isNotFound ? '/404' : cleanPath}`
+    const meta = matchedRoute || NOT_FOUND_META
     document.title = meta.title
 
     let descTag = document.querySelector('meta[name="description"]')
@@ -106,6 +115,18 @@ export default function App() {
       document.head.appendChild(descTag)
     }
     descTag.setAttribute('content', meta.description)
+
+    let robotsTag = document.querySelector('meta[name="robots"]')
+    if (isNotFound) {
+      if (!robotsTag) {
+        robotsTag = document.createElement('meta')
+        robotsTag.setAttribute('name', 'robots')
+        document.head.appendChild(robotsTag)
+      }
+      robotsTag.setAttribute('content', 'noindex, nofollow')
+    } else if (robotsTag) {
+      robotsTag.remove()
+    }
 
     let link = document.querySelector('link[rel="canonical"]')
     if (!link) {
@@ -139,7 +160,8 @@ export default function App() {
           <Route path="/partnership" element={<Partnership />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<Home />} />
+          <Route path="/404" element={<NotFound />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />

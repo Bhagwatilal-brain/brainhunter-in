@@ -55,6 +55,21 @@ try {
     fs.writeFileSync(path.join(DIST, r.file), html, 'utf-8')
     console.log(`Prerendered ${r.route} -> dist/${r.file} (${appHtml.length} chars)`)
   }
+
+  // Prerender 404.html (excluded from SEO_ROUTES / sitemap.xml, tagged noindex)
+  const nfAppHtml = serverEntry.render('/404')
+  let nfHtml = template.replace('<div id="root"></div>', `<div id="root">${nfAppHtml}</div>`)
+  nfHtml = nfHtml.replace(/<title>[\s\S]*?<\/title>/i, '<title>404 - Page Not Found | Brainhunter</title>')
+  nfHtml = nfHtml.replace(
+    /<meta name="description" content="[^"]*"\s*\/?>/i,
+    '<meta name="description" content="The page you are looking for could not be found on Brainhunter."/>'
+  )
+  nfHtml = nfHtml.replace(
+    /<link rel="canonical" href="[^"]*"\s*\/?>/i,
+    '<meta name="robots" content="noindex, nofollow"/><link rel="canonical" href="https://brainhunter.in/404"/>'
+  )
+  fs.writeFileSync(path.join(DIST, '404.html'), nfHtml, 'utf-8')
+  console.log(`Prerendered /404 -> dist/404.html (${nfAppHtml.length} chars)`)
 } finally {
   fs.rmSync(SSR_OUT, { recursive: true, force: true })
 }
