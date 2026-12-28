@@ -38,17 +38,16 @@ Brainhunter supports hiring requirements across technology and business domains,
 
 Brainhunter also provides the BH App, a candidate-focused platform designed to help job seekers create profiles, explore job opportunities and connect with recruiters.
 
-Website: https://brainhunter.in/bh-app/
+Website: https://brainhunter.in/bh-app
 
 ## Important Website Pages
 
 - [Home](https://brainhunter.in/)
-- [About Brainhunter](https://brainhunter.in/about/)
-- [Services](https://brainhunter.in/services/)
-- [Partnership](https://brainhunter.in/partnership/)
-- [BH App](https://brainhunter.in/bh-app/)
-- [Contact](https://brainhunter.in/contact/)
-- [Blog](https://brainhunter.in/blog/)
+- [About Brainhunter](https://brainhunter.in/about)
+- [Services](https://brainhunter.in/services)
+- [Partnership](https://brainhunter.in/partnership)
+- [BH App](https://brainhunter.in/bh-app)
+- [Contact](https://brainhunter.in/contact)
 
 ## Contact Information
 

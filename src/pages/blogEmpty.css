@@ -1,0 +1,36 @@
+.blog-empty {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 56px) clamp(20px, 4vw, 48px);
+  text-align: center;
+  border: 1px solid rgba(10, 31, 68, .10);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 12px 42px rgba(10, 31, 68, .06);
+}
+
+.blog-empty-icon {
+  width: 66px;
+  height: 66px;
+  display: inline-grid;
+  place-items: center;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  color: var(--or);
+  background: rgba(234, 106, 18, .10);
+}
+
+.blog-empty h2 {
+  font-size: clamp(23px, 3.1vw, 32px);
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.blog-empty p {
+  max-width: 440px;
+  margin: 12px auto 0;
+  color: var(--mu);
+  font-size: 16px;
+  line-height: 1.65;
+}

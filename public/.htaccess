@@ -1,19 +1,62 @@
+# Serve the generated branded error document internally, retaining HTTP 404.
+ErrorDocument 404 /404.html
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
+  # Allow only the internal error-document request to reach 404.html.
+  # The REDIRECT_STATUS check also handles a direct request for /404.html.
+  RewriteCond %{ENV:REDIRECT_STATUS} =404
+  RewriteRule ^404\.html$ - [L]
+
+  # Collapse legacy aliases, trailing slashes and explicit HTML URLs directly
+  # to the final HTTPS non-www URL, before scheme/host normalization.
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteRule ^(?:contact-us/*|contact-us\.html)$ https://brainhunter.in/contact [R=301,L]
+
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteCond %{THE_REQUEST} \s/+index\.html(?:[?\s]) [NC]
+  RewriteRule ^index\.html$ https://brainhunter.in/ [R=301,L]
+
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteCond %{THE_REQUEST} \s/+[^?\s]+\.html(?:[?\s]) [NC]
+  RewriteRule ^(about|services|bh-app|download-app|partnership|blog|contact)\.html$ https://brainhunter.in/$1 [R=301,L]
+
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteRule ^(about|services|bh-app|download-app|partnership|blog|contact)/+$ https://brainhunter.in/$1 [R=301,L]
+
+  # Preserve the live Hostinger host-specific rules and their original order.
+  # This deliberately does not send staging/preview hostnames to production.
+  RewriteCond %{HTTP_HOST} ^www\.brainhunter\.in$ [NC]
+  RewriteRule ^ https://brainhunter.in%{REQUEST_URI} [R=301,L,NE]
+
+  RewriteCond %{HTTP_HOST} ^brainhunter\.in$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://brainhunter.in%{REQUEST_URI} [R=301,L,NE]
+
+  # A direct error-page request must not masquerade as HTTP 200.
+  RewriteRule ^404(?:\.html)?/*$ - [R=404,L]
+
+  # Only the current public routes can serve a prerendered document.
+  # Use root-relative substitutions so nested requests never recurse into
+  # /blog/index.html or other nonexistent paths.
+  RewriteRule ^$ /index.html [L]
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(about|services|bh-app|download-app|partnership|blog|contact)$ /$1.html [L]
+
+  # Serve existing static files, including the generated HTML, JS, CSS,
+  # images, robots.txt and sitemap.xml. Do not serve directory indexes.
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
-  RewriteCond %{REQUEST_FILENAME}.html -f
-  RewriteRule ^(.+?)/?$ $1.html [L]
-
-  RewriteRule ^ index.html [L]
+  # No catch-all SPA homepage fallback. Retired URLs and missing assets are
+  # real 404s; ErrorDocument supplies the existing Brainhunter 404 UI.
+  RewriteRule ^ - [R=404,L]
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "^(download-app|index)\.html$">
+  <FilesMatch "^(download-app|index|blog)\.html$">
     Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
     Header set Pragma "no-cache"
   </FilesMatch>

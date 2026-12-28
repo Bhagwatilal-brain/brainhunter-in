@@ -106,6 +106,7 @@ export default function App() {
     const isNotFound = !matchedRoute
     const canonicalHref = `https://brainhunter.in${isNotFound ? '/404' : cleanPath}`
     const meta = matchedRoute || NOT_FOUND_META
+    const robotsContent = isNotFound ? 'noindex, nofollow' : meta.robots
     document.title = meta.title
 
     let descTag = document.querySelector('meta[name="description"]')
@@ -117,13 +118,13 @@ export default function App() {
     descTag.setAttribute('content', meta.description)
 
     let robotsTag = document.querySelector('meta[name="robots"]')
-    if (isNotFound) {
+    if (robotsContent) {
       if (!robotsTag) {
         robotsTag = document.createElement('meta')
         robotsTag.setAttribute('name', 'robots')
         document.head.appendChild(robotsTag)
       }
-      robotsTag.setAttribute('content', 'noindex, nofollow')
+      robotsTag.setAttribute('content', robotsContent)
     } else if (robotsTag) {
       robotsTag.remove()
     }
@@ -152,15 +153,15 @@ export default function App() {
       <Navbar />
       <main key={pathname} ref={mainRef} className="page-enter">
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/bh-app" element={<BHApp />} />
-          <Route path="/download-app" element={<DownloadApp />} />
-          <Route path="/partnership" element={<Partnership />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/404" element={<NotFound />} />
+          <Route caseSensitive path="/" element={<Home />} />
+          <Route caseSensitive path="/about" element={<About />} />
+          <Route caseSensitive path="/services" element={<Services />} />
+          <Route caseSensitive path="/bh-app" element={<BHApp />} />
+          <Route caseSensitive path="/download-app" element={<DownloadApp />} />
+          <Route caseSensitive path="/partnership" element={<Partnership />} />
+          <Route caseSensitive path="/blog" element={<Blog />} />
+          <Route caseSensitive path="/contact" element={<Contact />} />
+          <Route caseSensitive path="/404" element={<NotFound />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

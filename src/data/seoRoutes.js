@@ -52,8 +52,9 @@ export const SEO_ROUTES = [
     file: 'blog.html',
     title: 'Insights & Resources | Brainhunter',
     description:
-      'Explore Brainhunter articles and industry insights on AI recruitment, hiring trends, interview automation, and talent strategy.',
+      'New insights and articles on recruitment, HR technology, and career growth are coming soon to Brainhunter.',
     canonical: 'https://brainhunter.in/blog',
+    robots: 'noindex, follow',
   },
   {
     route: '/contact',
@@ -66,3 +67,6 @@ export const SEO_ROUTES = [
 ]
 
 export const SEO_ROUTE_MAP = Object.fromEntries(SEO_ROUTES.map((r) => [r.route, r]))
+
+// Generate the sitemap only from indexable public routes.
+export const SEO_INDEXABLE_ROUTES = SEO_ROUTES.filter((r) => !r.robots?.includes('noindex'))
