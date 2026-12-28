@@ -12,6 +12,56 @@ ErrorDocument 404 /__bh-error-document.html
   # Prevent direct public access to the internal error document (HTTP 403).
   RewriteRule ^__bh-error-document\.html/*$ - [F,L]
 
+  # BEGIN APPROVED LEGACY URL RULES
+  # Permanently retired exact paths; send HTTP 410 directly, not a redirect.
+  RewriteRule ^how-ai-is-transforming-recruitment-and-talent-acquisition/*$ - [R=410,L]
+  RewriteRule ^interview-preparation-tips-candidates-often-overlook-in-2026/*$ - [R=410,L]
+  RewriteRule ^how-to-reduce-time-to-hire-without-sacrificing-quality-in-2026/*$ - [R=410,L]
+  RewriteRule ^why-businesses-are-outsourcing-payroll-management-in-2026/*$ - [R=410,L]
+  RewriteRule ^category/c2c-recruitment-services/*$ - [R=410,L]
+  RewriteRule ^c2c-hiring-explained-benefits-for-it-companies-and-consulting-firms/*$ - [R=410,L]
+  RewriteRule ^brainhunter-partners-with-eureka-forbes-as-a-trusted-hiring-partner/*$ - [R=410,L]
+  RewriteRule ^7-signs-your-company-needs-a-recruitment-partner-instead-of-hiring-in-house/*$ - [R=410,L]
+  RewriteRule ^contract-to-hire-the-smart-hiring-strategy-for-fast-growing-companies/*$ - [R=410,L]
+  RewriteRule ^gcc-hiring-in-india-how-global-companies-can-build-high-performing-teams-faster/*$ - [R=410,L]
+  RewriteRule ^compliance-outsourcing-avoid-legal-risks-and-focus-on-business-growth/*$ - [R=410,L]
+  RewriteRule ^job-application-from/*$ - [R=410,L]
+  RewriteRule ^jobs/job/*$ - [R=410,L]
+  RewriteRule ^2025/01/22/top-talent-strategies-2025/*$ - [R=410,L]
+  RewriteRule ^2025/05/26/recruitment-company-mumbai/*$ - [R=410,L]
+  RewriteRule ^2025/04/18/outsourcing-recruitment-india/*$ - [R=410,L]
+  RewriteRule ^2025/09/01/recruitment-trends-2025-brainhunter-hr-solutions/*$ - [R=410,L]
+
+  # Production aliases: one hop to the final HTTPS non-www page.
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteRule ^index\.php/about/*$ https://brainhunter.in/about [R=301,L]
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteRule ^index\.php/contact-us/*$ https://brainhunter.in/contact [R=301,L]
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteRule ^index\.php/partnership/*$ https://brainhunter.in/partnership [R=301,L]
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteRule ^index\.php/bh-app/*$ https://brainhunter.in/bh-app [R=301,L]
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteRule ^index\.php/services/*$ https://brainhunter.in/services [R=301,L]
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteRule ^back-office-support/*$ https://brainhunter.in/services [R=301,L]
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteRule ^compliance-outsourcing/*$ https://brainhunter.in/services [R=301,L]
+  RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
+  RewriteRule ^payroll-outsourcing/*$ https://brainhunter.in/services [R=301,L]
+
+  # On other hosts (including staging), keep the redirect on that host.
+  RewriteRule ^index\.php/about/*$ /about [R=301,L]
+  RewriteRule ^index\.php/contact-us/*$ /contact [R=301,L]
+  RewriteRule ^index\.php/partnership/*$ /partnership [R=301,L]
+  RewriteRule ^index\.php/bh-app/*$ /bh-app [R=301,L]
+  RewriteRule ^index\.php/services/*$ /services [R=301,L]
+  RewriteRule ^back-office-support/*$ /services [R=301,L]
+  RewriteRule ^compliance-outsourcing/*$ /services [R=301,L]
+  RewriteRule ^payroll-outsourcing/*$ /services [R=301,L]
+  # Encoded asterisk URLs intentionally fall through to the normal 404.
+  # END APPROVED LEGACY URL RULES
+
   # Collapse legacy aliases, trailing slashes and explicit HTML URLs directly
   # to the final HTTPS non-www URL, before scheme/host normalization.
   RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]

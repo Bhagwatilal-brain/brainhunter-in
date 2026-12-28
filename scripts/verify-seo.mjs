@@ -40,3 +40,47 @@ assert.ok(serverRules.includes(String.raw`RewriteRule ^__bh-error-document\.html
 assert.ok(serverRules.includes(String.raw`RewriteRule ^404(?:\.html)?/*$ - [R=404,L]`))
 assert.doesNotMatch(serverRules, /X-Robots-Tag/i, 'Do not deploy the staging-only global noindex header')
 console.log('PASS: archive, 8 prerendered routes, 7 indexable routes, temporary blog noindex, protected internal 404 document, OS redirect script, sitemap and copied server rules.')
+
+// The reviewed legacy list is the contract, not a broad URL family.
+const legacy = JSON.parse(read('docs/seo-legacy-urls-2026-12-28.json'))
+assert.equal(legacy.redirects.length, 8)
+assert.equal(legacy.gone.length, 17)
+assert.equal(legacy.notFound.length, 3)
+const legacyPaths = [...legacy.redirects.map(({ from }) => from), ...legacy.gone, ...legacy.notFound]
+assert.equal(new Set(legacyPaths).size, 28)
+for (const path of legacyPaths) {
+  assert.ok(!SEO_ROUTES.some(({ route }) => route === path), `Active route in legacy list: ${path}`)
+  assert.ok(!sitemap.includes(`<loc>https://brainhunter.in${path}</loc>`))
+}
+for (const { to } of legacy.redirects) {
+  assert.ok(SEO_INDEXABLE_ROUTES.some(({ route }) => route === to), `Invalid redirect destination: ${to}`)
+}
+const pattern = (path) => {
+  assert.match(path, /^\/[a-z0-9./-]+$/)
+  return '^' + path.slice(1).replace(/\./g, '\\.') + '/*$'
+}
+const expectedRules = [
+  ...legacy.gone.map((path) => `RewriteRule ${pattern(path)} - [R=410,L]`),
+  ...legacy.redirects.flatMap(({ from, to }) => [
+    String.raw`RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]`,
+    `RewriteRule ${pattern(from)} https://brainhunter.in${to} [R=301,L]`,
+  ]),
+  ...legacy.redirects.map(({ from, to }) => `RewriteRule ${pattern(from)} ${to} [R=301,L]`),
+]
+const legacyBlock = serverRules.match(/# BEGIN APPROVED LEGACY URL RULES\n([\s\S]*?)# END APPROVED LEGACY URL RULES/)
+assert.ok(legacyBlock, 'Approved legacy block missing')
+const directives = legacyBlock[1].split('\n').map((line) => line.trim())
+  .filter((line) => line && !line.startsWith('#'))
+assert.deepEqual(directives, expectedRules)
+assert.ok(legacyBlock.index < serverRules.indexOf('# Collapse legacy aliases'), 'Legacy mapping must precede canonical redirects')
+assert.equal([...serverRules.matchAll(/\[R=410,L\]/g)].length, 17)
+const legacyPatterns = [...legacy.gone, ...legacy.redirects.map(({ from }) => from)].map((path) => new RegExp(pattern(path)))
+for (const path of [...legacy.notFound, ...SEO_ROUTES.map(({ route }) => route), '/blog/future-article', '/jobs/new-job', '/category/new-category', '/assets/legacy.png', '/2025/01/22/future-article']) {
+  assert.ok(!legacyPatterns.some((regex) => regex.test(decodeURIComponent(path).slice(1))), `Unexpected legacy rule match: ${path}`)
+}
+for (const path of [...legacy.gone, ...legacy.redirects.map(({ from }) => from)]) {
+  assert.equal(legacyPatterns.filter((regex) => regex.test(path.slice(1))).length, 1)
+  assert.equal(legacyPatterns.filter((regex) => regex.test(path.slice(1) + '/')).length, 1)
+  assert.ok(!legacyPatterns.some((regex) => regex.test(path.slice(1) + '/new')))
+}
+console.log('PASS: exact legacy mapping (8 permanent redirects, 17 Gone, 3 normal 404), no wildcard retirement or active-route collisions.')

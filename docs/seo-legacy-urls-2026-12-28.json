@@ -1,0 +1,60 @@
+{
+  "redirects": [
+    {
+      "from": "/index.php/about",
+      "to": "/about"
+    },
+    {
+      "from": "/index.php/contact-us",
+      "to": "/contact"
+    },
+    {
+      "from": "/index.php/partnership",
+      "to": "/partnership"
+    },
+    {
+      "from": "/index.php/bh-app",
+      "to": "/bh-app"
+    },
+    {
+      "from": "/index.php/services",
+      "to": "/services"
+    },
+    {
+      "from": "/back-office-support",
+      "to": "/services"
+    },
+    {
+      "from": "/compliance-outsourcing",
+      "to": "/services"
+    },
+    {
+      "from": "/payroll-outsourcing",
+      "to": "/services"
+    }
+  ],
+  "gone": [
+    "/how-ai-is-transforming-recruitment-and-talent-acquisition",
+    "/interview-preparation-tips-candidates-often-overlook-in-2026",
+    "/how-to-reduce-time-to-hire-without-sacrificing-quality-in-2026",
+    "/why-businesses-are-outsourcing-payroll-management-in-2026",
+    "/category/c2c-recruitment-services",
+    "/c2c-hiring-explained-benefits-for-it-companies-and-consulting-firms",
+    "/brainhunter-partners-with-eureka-forbes-as-a-trusted-hiring-partner",
+    "/7-signs-your-company-needs-a-recruitment-partner-instead-of-hiring-in-house",
+    "/contract-to-hire-the-smart-hiring-strategy-for-fast-growing-companies",
+    "/gcc-hiring-in-india-how-global-companies-can-build-high-performing-teams-faster",
+    "/compliance-outsourcing-avoid-legal-risks-and-focus-on-business-growth",
+    "/job-application-from",
+    "/jobs/job",
+    "/2025/01/22/top-talent-strategies-2025",
+    "/2025/05/26/recruitment-company-mumbai",
+    "/2025/04/18/outsourcing-recruitment-india",
+    "/2025/09/01/recruitment-trends-2025-brainhunter-hr-solutions"
+  ],
+  "notFound": [
+    "/wp-content/plugins/%2A",
+    "/wp-content/%2A",
+    "/%2A"
+  ]
+}
