@@ -1,6 +1,7 @@
 // Run after npm run build. This is a local regression check for the temporary
 // blog retirement; revise the blog expectations when new articles are published.
 import fs from 'node:fs'
+import vm from 'node:vm'
 import assert from 'node:assert/strict'
 import { SEO_ROUTES, SEO_INDEXABLE_ROUTES } from '../src/data/seoRoutes.js'
 import { posts } from '../src/data/content.js'
@@ -84,3 +85,42 @@ for (const path of [...legacy.gone, ...legacy.redirects.map(({ from }) => from)]
   assert.ok(!legacyPatterns.some((regex) => regex.test(path.slice(1) + '/new')))
 }
 console.log('PASS: exact legacy mapping (8 permanent redirects, 17 Gone, 3 normal 404), no wildcard retirement or active-route collisions.')
+
+// Ensure the GA4 snippet survives every prerendered document, is loaded once,
+// and cannot send development/staging traffic to the production measurement ID.
+const ga4Files = [...SEO_ROUTES.map(({ file }) => file), '404.html', '__bh-error-document.html']
+const ga4Scripts = ga4Files.map((file) => {
+  const html = read(`dist/${file}`)
+  const matches = [...html.matchAll(/<script id="bh-ga4">([\s\S]*?)<\/script>/g)]
+  assert.equal(matches.length, 1, `Expected exactly one GA4 initialization script: ${file}`)
+  assert.ok(matches[0].index < html.indexOf('</head>'), `GA4 script outside document head: ${file}`)
+  return matches[0][1]
+})
+assert.equal(new Set(ga4Scripts).size, 1)
+const exerciseGa4 = (origin) => {
+  const injected = []
+  const window = { location: { origin } }
+  const document = {
+    createElement: (name) => ({ name }),
+    head: { appendChild: (element) => injected.push(element) },
+  }
+  vm.runInNewContext(ga4Scripts[0], { window, document })
+  return { window, injected }
+}
+const liveGa4 = exerciseGa4('https://brainhunter.in')
+assert.equal(liveGa4.injected.length, 1)
+assert.equal(liveGa4.injected[0].name, 'script')
+assert.equal(liveGa4.injected[0].async, true)
+assert.equal(liveGa4.injected[0].src, 'https://www.googletagmanager.com/gtag/js?id=G-Y4T39HRQG5')
+assert.equal(liveGa4.window.dataLayer.length, 2)
+assert.equal(liveGa4.window.dataLayer[0][0], 'js')
+assert.equal(liveGa4.window.dataLayer[1][0], 'config')
+assert.equal(liveGa4.window.dataLayer[1][1], 'G-Y4T39HRQG5')
+assert.equal(liveGa4.window.dataLayer[1][2].allow_google_signals, false)
+assert.equal(liveGa4.window.dataLayer[1][2].allow_ad_personalization_signals, false)
+for (const origin of ['http://localhost:5173', 'https://dev.brainhunter.in', 'https://devoted-lightgreen-finch-81.hostingersite.com', 'http://brainhunter.in', 'https://www.brainhunter.in', 'https://brainhunter.in.example.com']) {
+  const { window, injected } = exerciseGa4(origin)
+  assert.equal(injected.length, 0, `Unexpected GA4 request: ${origin}`)
+  assert.equal(window.dataLayer, undefined, `Unexpected GA4 initialization: ${origin}`)
+}
+console.log('PASS: GA4 tag in all prerendered pages and error documents; canonical HTTPS origin only; advertising signals disabled.')
