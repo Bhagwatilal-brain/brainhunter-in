@@ -82,7 +82,11 @@ try {
     '<meta name="robots" content="noindex, nofollow"/><link rel="canonical" href="https://brainhunter.in/404"/>'
   )
   fs.writeFileSync(path.join(DIST, '404.html'), nfHtml, 'utf-8')
-  console.log(`Prerendered /404 -> dist/404.html (${nfAppHtml.length} chars)`)
+  // LiteSpeed cannot use /404.html as its own error-handler target without
+  // risking recursion for direct requests to that URL. Keep a separate,
+  // byte-identical internal document, protected by public/.htaccess.
+  fs.copyFileSync(path.join(DIST, '404.html'), path.join(DIST, '__bh-error-document.html'))
+  console.log(`Prerendered /404 -> dist/404.html and dist/__bh-error-document.html (${nfAppHtml.length} chars)`)
 } finally {
   fs.rmSync(SSR_OUT, { recursive: true, force: true })
 }

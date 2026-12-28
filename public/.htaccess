@@ -1,14 +1,16 @@
-# Serve the generated branded error document internally, retaining HTTP 404.
-ErrorDocument 404 /404.html
+# Use a distinct internal document so a request for /404.html cannot recurse on LiteSpeed.
+ErrorDocument 404 /__bh-error-document.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Allow only the internal error-document request to reach 404.html.
-  # The REDIRECT_STATUS check also handles a direct request for /404.html.
+  # Allow the internal error-document request, retaining its HTTP 404.
   RewriteCond %{ENV:REDIRECT_STATUS} =404
-  RewriteRule ^404\.html$ - [L]
+  RewriteRule ^__bh-error-document\.html$ - [L]
+
+  # Prevent direct public access to the internal error document (HTTP 403).
+  RewriteRule ^__bh-error-document\.html/*$ - [F,L]
 
   # Collapse legacy aliases, trailing slashes and explicit HTML URLs directly
   # to the final HTTPS non-www URL, before scheme/host normalization.
