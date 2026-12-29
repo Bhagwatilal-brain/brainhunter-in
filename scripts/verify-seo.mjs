@@ -160,17 +160,6 @@ console.log('PASS: GA4 tag in all prerendered pages and error documents; canonic
 const schemaOrigin = 'https://brainhunter.in'
 const organizationId = schemaOrigin + '/#organization'
 const websiteId = schemaOrigin + '/#website'
-const expectedSchemaNames = {
-  '/': 'Brainhunter',
-  '/about': 'About Brainhunter',
-  '/services': 'HR Services',
-  '/contact': 'Contact Brainhunter',
-  '/partnership': 'Partnership',
-  '/bh-app': 'Brainhunter App',
-  '/download-app': 'Download Brainhunter App',
-  '/privacy-policy': 'Privacy Policy',
-  '/terms-and-conditions': 'Terms and Conditions',
-}
 const expectedServices = [
   'Permanent Recruitment',
   'Contract Staffing',
@@ -195,12 +184,15 @@ for (const route of SEO_INDEXABLE_ROUTES) {
   assert.equal(new Set(graph.map((node) => node['@id'])).size, graph.length)
   const page = graph.find((node) => node['@id'] === route.canonical + '#webpage')
   assert.ok(page, 'Missing canonical WebPage node: ' + route.route)
+  const titles = [...html.matchAll(/<title>([\s\S]*?)<\/title>/gi)]
+  assert.equal(titles.length, 1, 'Expected exactly one HTML title: ' + route.route)
+  assert.equal(escHtml(page.name), titles[0][1], 'JSON-LD page name must match HTML title: ' + route.route)
   assert.deepEqual(page, {
     '@type': route.route === '/about' ? 'AboutPage'
       : route.route === '/contact' ? 'ContactPage' : 'WebPage',
     '@id': route.canonical + '#webpage',
     url: route.canonical,
-    name: expectedSchemaNames[route.route] || route.title,
+    name: route.title,
     isPartOf: { '@id': websiteId },
     ...(route.route === '/services' ? {
       mainEntity: expectedServices.map((name) => ({
@@ -243,4 +235,4 @@ for (const file of [
 ]) {
   assert.doesNotMatch(read('dist/' + file), /application\/ld\+json/i, 'Unexpected schema on excluded page: ' + file)
 }
-console.log('PASS: exactly one valid JSON-LD graph on all 9 indexable pages, approved organization and six services, canonical references, no schema on blog or error documents.')
+console.log('PASS: exactly one valid JSON-LD graph on all 9 indexable pages, approved organization and six services, canonical references, page names match HTML titles, no schema on blog or error documents.')

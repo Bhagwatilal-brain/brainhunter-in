@@ -10,17 +10,6 @@ const BASE = 'https://brainhunter.in'
 const ORG = BASE + '/#organization'
 const WEBSITE = BASE + '/#website'
 const LOGO_PATH = '/assets/brainhunter-logo.png'
-const PAGE_NAMES = {
-  '/': 'Brainhunter',
-  '/about': 'About Brainhunter',
-  '/services': 'HR Services',
-  '/contact': 'Contact Brainhunter',
-  '/partnership': 'Partnership',
-  '/bh-app': 'Brainhunter App',
-  '/download-app': 'Download Brainhunter App',
-  '/privacy-policy': 'Privacy Policy',
-  '/terms-and-conditions': 'Terms and Conditions',
-}
 const SERVICE_NAMES = [
   'Permanent Recruitment',
   'Contract Staffing',
@@ -68,7 +57,8 @@ function createGraph(route) {
       : route.route === '/about' ? 'AboutPage' : 'WebPage',
     '@id': url + '#webpage',
     url,
-    name: PAGE_NAMES[route.route] || route.title,
+    // Use the same unescaped title as prerender (JSON is not HTML).
+    name: route.title,
     isPartOf: { '@id': WEBSITE },
   }
 
