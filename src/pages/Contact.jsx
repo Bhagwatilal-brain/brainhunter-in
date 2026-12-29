@@ -3,8 +3,8 @@ import { Tag } from '../components/common/Bits.jsx'
 import { Reveal, SplitWords } from '../components/common/Motion.jsx'
 import EnquiryForm from '../components/common/EnquiryForm.jsx'
 
-const MAP_EMBED_URL = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d120501.31881850868!2d72.73131864335942!3d19.2968764!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7b067c9481ea9%3A0x590422f6c0300084!2sOhara%20IT%20Solutions%20-%20Software%20and%20Mobile%20App%20Development%20Company!5e0!3m2!1sen!2sus!4v1797069656372!5m2!1sen!2sus'
-const MAP_OPEN_URL = 'https://www.google.com/maps/place/Ohara+IT+Solutions+-+Software+and+Mobile+App+Development+Company/@19.2968764,72.7313186,12z'
+const MAP_EMBED_URL = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3765.662020699027!2d72.87305797521095!3d19.297058581953678!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7b1572fee6f6f%3A0xb2878044b1f91cbc!2sBrainhunter%20%E2%80%93%20Recruitment%20%26%20Job%20Consultant!5e0!3m2!1sen!2sin!4v1798534624290!5m2!1sen!2sin'
+const MAP_OPEN_URL = 'https://www.google.com/maps?cid=12864391893139135676'
 
 export default function Contact() {
   return (<>
@@ -37,7 +37,7 @@ export default function Contact() {
         <EnquiryForm subject="Website Enquiry" buttonClass="btn btn-primary btn-rect" /></Reveal>
       <Reveal variant="right" delay={120} className="map-wrap">
         <a href={MAP_OPEN_URL} target="_blank" rel="noopener noreferrer" className="map-btn">Open in Maps <ExternalLink size={13} /></a>
-        <iframe title="map" className="map" loading="lazy" allowFullScreen="" referrerPolicy="strict-origin-when-cross-origin" src={MAP_EMBED_URL} />
+        <iframe title="Brainhunter office location" className="map" loading="lazy" allowFullScreen="" referrerPolicy="strict-origin-when-cross-origin" src={MAP_EMBED_URL} />
       </Reveal>
     </div></section>
   </>)
