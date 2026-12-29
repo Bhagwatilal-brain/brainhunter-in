@@ -39,7 +39,7 @@ export const aspiration = [
     ['Layers', 'Comprehensive Product Suite', 'End-to-end recruiting capabilities on a single platform, with quarterly product releases built in-house to help you compete for talent.'],
     ['Handshake', 'True Partnership', 'Global, award-winning services & technical support teams available 24×7 to assist in your journey towards Hiring Success.'],
     ['Users', 'Engaged Community', '1,500+ talent acquisition leaders in the Hiring Success network and 100+ recruiting partner solutions in the marketplace.']]
-export const network = [['brombeer.png', 'Brombeer IT Systems', 'Enterprise IT solutions driving digital growth across UAE & GCC'], ['anchor.png', 'Anchor IT', 'Reliable IT services empowering businesses across Oman'], ['ohara.png', 'Ohara IT Solution', 'AI-powered HR solutions and staffing services across India'], ['sarat.png', 'Sarat IT', 'Smart IT services focused on scalable business success']]
+export const network = [['brombeer.png', 'Brombeer IT Systems', 'Enterprise IT solutions driving digital growth across UAE & GCC', 'https://brombeersystems.ai/'], ['anchor.png', 'Anchor IT', 'Reliable IT services empowering businesses across Oman', 'https://anchor-it.net/'], ['ohara.png', 'Ohara IT Solution', 'AI-powered HR solutions and staffing services across India', 'https://oharasolution.com/'], ['sarat.png', 'Sarat IT', 'Smart IT services focused on scalable business success', 'https://sarat-it.com/']]
 export const whyBrainhunter = [
     ['Lightbulb', 'amber', 'Innovation First', 'We leverage cutting-edge AI and ML technologies to revolutionize the recruitment process.'],
     ['Heart', 'rose', 'People Centric', 'Our focus is on building meaningful connections between talent and opportunities.'],
