@@ -62,9 +62,9 @@ export default function EnquiryForm({ subject = 'Website Enquiry', buttonClass =
       <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
       <label>First Name<input name="first_name" value={f.first} onChange={set('first')} placeholder="First Name" /></label>
       <label>Last Name<input name="last_name" value={f.last} onChange={set('last')} placeholder="Last Name" /></label>
-      <label>Phone <i>*</i><input name="phone" value={f.phone} onChange={set('phone')} placeholder="Phone Number" />{err.phone && <em className="err">{err.phone}</em>}</label>
-      <label>Email <i>*</i><input name="email" type="email" value={f.email} onChange={set('email')} placeholder="Email Address" />{err.email && <em className="err">{err.email}</em>}</label>
-      <label className="full">Company <i>*</i><input name="company" value={f.company} onChange={set('company')} placeholder="Enter Company Name" />{err.company && <em className="err">{err.company}</em>}</label>
+      <label><span>Phone <i>*</i></span><input name="phone" value={f.phone} onChange={set('phone')} placeholder="Phone Number" />{err.phone && <em className="err">{err.phone}</em>}</label>
+      <label><span>Email <i>*</i></span><input name="email" type="email" value={f.email} onChange={set('email')} placeholder="Email Address" />{err.email && <em className="err">{err.email}</em>}</label>
+      <label className="full"><span>Company <i>*</i></span><input name="company" value={f.company} onChange={set('company')} placeholder="Enter Company Name" />{err.company && <em className="err">{err.company}</em>}</label>
       <label className="full">Requirements<textarea name="message" value={f.req} onChange={set('req')} rows="4" placeholder="Enter Your Requirements" /></label>
       <button type="submit" className={buttonClass} disabled={status === 'sending'}>
         {status === 'sending' ? 'Sending...' : status === 'success' ? 'Message Sent ✓' : 'Submit'}
