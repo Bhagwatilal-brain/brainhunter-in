@@ -73,10 +73,10 @@ ErrorDocument 404 /__bh-error-document.html
 
   RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
   RewriteCond %{THE_REQUEST} \s/+[^?\s]+\.html(?:[?\s]) [NC]
-  RewriteRule ^(about|services|bh-app|download-app|partnership|blog|contact)\.html$ https://brainhunter.in/$1 [R=301,L]
+  RewriteRule ^(about|services|bh-app|download-app|partnership|blog|contact|privacy-policy|terms-and-conditions)\.html$ https://brainhunter.in/$1 [R=301,L]
 
   RewriteCond %{HTTP_HOST} ^(www\.)?brainhunter\.in$ [NC]
-  RewriteRule ^(about|services|bh-app|download-app|partnership|blog|contact)/+$ https://brainhunter.in/$1 [R=301,L]
+  RewriteRule ^(about|services|bh-app|download-app|partnership|blog|contact|privacy-policy|terms-and-conditions)/+$ https://brainhunter.in/$1 [R=301,L]
 
   # Preserve the live Hostinger host-specific rules and their original order.
   # This deliberately does not send staging/preview hostnames to production.
@@ -95,7 +95,7 @@ ErrorDocument 404 /__bh-error-document.html
   # /blog/index.html or other nonexistent paths.
   RewriteRule ^$ /index.html [L]
   RewriteCond %{REQUEST_FILENAME}.html -f
-  RewriteRule ^(about|services|bh-app|download-app|partnership|blog|contact)$ /$1.html [L]
+  RewriteRule ^(about|services|bh-app|download-app|partnership|blog|contact|privacy-policy|terms-and-conditions)$ /$1.html [L]
 
   # Serve existing static files, including the generated HTML, JS, CSS,
   # images, robots.txt and sitemap.xml. Do not serve directory indexes.

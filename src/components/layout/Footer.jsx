@@ -14,7 +14,7 @@ export default function Footer() {
         <Reveal variant="up" delay={70}><h4>Quick Links</h4>
           <Link to="/">Home</Link><Link to="/about">About Us</Link><Link to="/services">Services</Link><Link to="/partnership">Partnership</Link></Reveal>
         <Reveal variant="up" delay={140}><h4>Useful Links</h4>
-          <Link to="/contact">Contact Us</Link><a href="#privacy">Privacy Policy</a><a href="#terms">Terms and Conditions</a><a href="#disclaimer">Disclaimer</a></Reveal>
+          <Link to="/contact">Contact Us</Link><Link to="/privacy-policy">Privacy Policy</Link><Link to="/terms-and-conditions">Terms and Conditions</Link><a href="#disclaimer">Disclaimer</a></Reveal>
         <Reveal variant="up" delay={210}><h4>Get In Touch</h4>
           <p className="ci"><span><Phone size={15} /></span>+91 81044 49302</p>
           <p className="ci"><span><Mail size={15} /></span>career@brainhunter.in</p>

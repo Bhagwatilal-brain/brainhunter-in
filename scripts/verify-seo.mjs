@@ -17,8 +17,19 @@ assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => matc
 assert.equal(sitemap.replace(/\r\n/g, '\n'), read('public/sitemap.xml').replace(/\r\n/g, '\n'))
 assert.ok(!sitemap.includes('https://brainhunter.in/blog'))
 
+assert.equal(SEO_ROUTES.length, 10)
+assert.equal(SEO_INDEXABLE_ROUTES.length, 9)
+
+const escHtml = (value) =>
+  String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+
 for (const route of SEO_ROUTES) {
   const html = read(`dist/${route.file}`)
+  assert.ok(html.includes(`<title>${escHtml(route.title)}</title>`), `Missing title: ${route.route}`)
   assert.ok(html.includes(`href="${route.canonical}"`), `Missing canonical: ${route.route}`)
   if (route.route === '/blog') {
     assert.match(html, /New insights and articles coming soon/)
@@ -28,6 +39,25 @@ for (const route of SEO_ROUTES) {
     assert.ok(!/name="robots" content="noindex/.test(html), `Unexpected noindex: ${route.route}`)
   }
 }
+
+const privacyHtml = read('dist/privacy-policy.html')
+assert.match(privacyHtml, /Interpretation and Definitions/)
+assert.match(privacyHtml, /https:\/\/brombeersystems\.com\/portal\//)
+assert.match(privacyHtml, /Children s Privacy/)
+assert.match(privacyHtml, /info@brainhunter\.in/)
+
+const termsHtml = read('dist/terms-and-conditions.html')
+assert.match(termsHtml, /PURPOSE:/)
+assert.match(termsHtml, /Fast-forward Services/)
+assert.match(termsHtml, /Job Search &amp; Resume Services on SMS/)
+assert.match(termsHtml, /ANTI SPAM POLICY/)
+assert.match(termsHtml, /11\. Insta Hire/)
+assert.match(termsHtml, /12\. Bhrecruitment\./)
+assert.match(termsHtml, /Brainhunter Recruitment India Pvt Ltd is free to offer its services to any client\/prospective client without restriction\./)
+
+assert.ok(sitemap.includes('https://brainhunter.in/privacy-policy'))
+assert.ok(sitemap.includes('https://brainhunter.in/terms-and-conditions'))
+
 assert.match(read('dist/404.html'), /noindex, nofollow/)
 assert.match(read('dist/404.html'), /bh-nf-title/)
 assert.match(read('dist/download-app.html'), /__bhDlPreRedirect/)
@@ -40,7 +70,7 @@ assert.ok(serverRules.includes('RewriteCond %{ENV:REDIRECT_STATUS} =404\n  ' + S
 assert.ok(serverRules.includes(String.raw`RewriteRule ^__bh-error-document\.html/*$ - [F,L]`))
 assert.ok(serverRules.includes(String.raw`RewriteRule ^404(?:\.html)?/*$ - [R=404,L]`))
 assert.doesNotMatch(serverRules, /X-Robots-Tag/i, 'Do not deploy the staging-only global noindex header')
-console.log('PASS: archive, 8 prerendered routes, 7 indexable routes, temporary blog noindex, protected internal 404 document, OS redirect script, sitemap and copied server rules.')
+console.log('PASS: archive, 10 prerendered routes, 9 indexable routes, legal pages prerendered completely, temporary blog noindex, protected internal 404 document, OS redirect script, sitemap and copied server rules.')
 
 // The reviewed legacy list is the contract, not a broad URL family.
 const legacy = JSON.parse(read('docs/seo-legacy-urls-2026-12-28.json'))

@@ -64,6 +64,22 @@ export const SEO_ROUTES = [
       "Have a hiring requirement or need HR support? Get in touch with Brainhunter's Mumbai team to discuss recruitment, staffing and workforce solutions for your business.",
     canonical: 'https://brainhunter.in/contact',
   },
+  {
+    route: '/privacy-policy',
+    file: 'privacy-policy.html',
+    title: 'Privacy Policy | Brainhunter',
+    description:
+      "Read Brainhunter's Privacy Policy to understand how personal information is collected, used and protected.",
+    canonical: 'https://brainhunter.in/privacy-policy',
+  },
+  {
+    route: '/terms-and-conditions',
+    file: 'terms-and-conditions.html',
+    title: 'Terms and Conditions | Brainhunter',
+    description:
+      "Read Brainhunter's Terms and Conditions governing the use of its website, recruitment platform and related services.",
+    canonical: 'https://brainhunter.in/terms-and-conditions',
+  },
 ]
 
 export const SEO_ROUTE_MAP = Object.fromEntries(SEO_ROUTES.map((r) => [r.route, r]))

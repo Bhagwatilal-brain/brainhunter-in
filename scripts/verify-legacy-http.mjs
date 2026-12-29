@@ -33,6 +33,13 @@ for (const { route, canonical } of SEO_ROUTES) {
   // A staging deployment intentionally retains production canonical tags.
   add(route, 200, null, route === '/blog' ? /New insights and articles coming soon/ : canonical)
 }
+if (production) {
+  for (const route of ['/privacy-policy', '/terms-and-conditions']) {
+    add(`${route}/`, 301, route)
+    add(`${route}.html`, 301, route)
+    add(`${route}/?utm_source=seo-test`, 301, `${route}?utm_source=seo-test`)
+  }
+}
 add('/404', 404, null, /bh-nf-title/)
 add('/404.html', 404, null, /bh-nf-title/)
 add('/__bh-error-document.html', 403)

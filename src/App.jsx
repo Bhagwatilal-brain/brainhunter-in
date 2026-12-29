@@ -14,6 +14,8 @@ import DownloadApp from './pages/DownloadApp.jsx'
 import Partnership from './pages/Partnership.jsx'
 import Blog from './pages/Blog.jsx'
 import Contact from './pages/Contact.jsx'
+import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
+import TermsAndConditions from './pages/TermsAndConditions.jsx'
 import NotFound from './pages/NotFound.jsx'
 import { SEO_ROUTE_MAP } from './data/seoRoutes.js'
 
@@ -161,6 +163,8 @@ export default function App() {
           <Route caseSensitive path="/partnership" element={<Partnership />} />
           <Route caseSensitive path="/blog" element={<Blog />} />
           <Route caseSensitive path="/contact" element={<Contact />} />
+          <Route caseSensitive path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route caseSensitive path="/terms-and-conditions" element={<TermsAndConditions />} />
           <Route caseSensitive path="/404" element={<NotFound />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
