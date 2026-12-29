@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'vite'
+import { injectStructuredData } from './seo.mjs'
 import { SEO_ROUTES, SEO_INDEXABLE_ROUTES } from '../src/data/seoRoutes.js'
 import { PLAY_STORE_URL, APP_STORE_URL } from '../src/config/appLinks.js'
 
@@ -87,6 +88,9 @@ try {
   // byte-identical internal document, protected by public/.htaccess.
   fs.copyFileSync(path.join(DIST, '404.html'), path.join(DIST, '__bh-error-document.html'))
   console.log(`Prerendered /404 -> dist/404.html and dist/__bh-error-document.html (${nfAppHtml.length} chars)`)
+
+  // Add JSON-LD to the finished, canonical indexable HTML before deployment.
+  injectStructuredData(DIST)
 } finally {
   fs.rmSync(SSR_OUT, { recursive: true, force: true })
 }

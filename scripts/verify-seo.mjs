@@ -154,3 +154,93 @@ for (const origin of ['http://localhost:5173', 'https://dev.brainhunter.in', 'ht
   assert.equal(window.dataLayer, undefined, `Unexpected GA4 initialization: ${origin}`)
 }
 console.log('PASS: GA4 tag in all prerendered pages and error documents; canonical HTTPS origin only; advertising signals disabled.')
+
+// Structured data is generated after prerender, not injected by the browser.
+// Verify the actual shipped HTML independently of the generator's implementation.
+const schemaOrigin = 'https://brainhunter.in'
+const organizationId = schemaOrigin + '/#organization'
+const websiteId = schemaOrigin + '/#website'
+const expectedSchemaNames = {
+  '/': 'Brainhunter',
+  '/about': 'About Brainhunter',
+  '/services': 'HR Services',
+  '/contact': 'Contact Brainhunter',
+  '/partnership': 'Partnership',
+  '/bh-app': 'Brainhunter App',
+  '/download-app': 'Download Brainhunter App',
+  '/privacy-policy': 'Privacy Policy',
+  '/terms-and-conditions': 'Terms and Conditions',
+}
+const expectedServices = [
+  'Permanent Recruitment',
+  'Contract Staffing',
+  'Payroll Outsourcing',
+  'Compliance Outsourcing',
+  'Corporate Training',
+  'Back-office Support',
+]
+const expectedGraphs = new Map()
+for (const route of SEO_INDEXABLE_ROUTES) {
+  const html = read('dist/' + route.file)
+  const scripts = [...html.matchAll(/<script\b[^>]*\btype\s*=\s*["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi)]
+  const owned = [...html.matchAll(/<script id="bh-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  assert.equal(scripts.length, 1, 'Expected exactly one JSON-LD script: ' + route.route)
+  assert.equal(owned.length, 1, 'Missing managed JSON-LD: ' + route.route)
+  assert.ok(owned[0].index < html.indexOf('</head>'), 'JSON-LD must be in the head: ' + route.route)
+  const data = JSON.parse(owned[0][1])
+  assert.equal(data['@context'], 'https://schema.org')
+  assert.ok(Array.isArray(data['@graph']), 'Missing graph: ' + route.route)
+  const graph = data['@graph']
+  assert.equal(graph.length, route.route === '/' ? 3 : 1)
+  assert.equal(new Set(graph.map((node) => node['@id'])).size, graph.length)
+  const page = graph.find((node) => node['@id'] === route.canonical + '#webpage')
+  assert.ok(page, 'Missing canonical WebPage node: ' + route.route)
+  assert.deepEqual(page, {
+    '@type': route.route === '/about' ? 'AboutPage'
+      : route.route === '/contact' ? 'ContactPage' : 'WebPage',
+    '@id': route.canonical + '#webpage',
+    url: route.canonical,
+    name: expectedSchemaNames[route.route] || route.title,
+    isPartOf: { '@id': websiteId },
+    ...(route.route === '/services' ? {
+      mainEntity: expectedServices.map((name) => ({
+        '@type': 'Service', name, provider: { '@id': organizationId },
+      })),
+    } : {}),
+  })
+  expectedGraphs.set(route.route, graph)
+}
+assert.equal(expectedGraphs.size, 9)
+const homepage = expectedGraphs.get('/')
+assert.deepEqual(homepage.find((node) => node['@id'] === organizationId), {
+  '@type': 'EmploymentAgency',
+  '@id': organizationId,
+  name: 'Brainhunter',
+  url: schemaOrigin + '/',
+  logo: schemaOrigin + '/assets/brainhunter-logo.png',
+  telephone: '+918104449302',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '14/15, Ostwal Garden, Beverly Park, Mira Road East',
+    addressLocality: 'Mira Bhayandar',
+    addressRegion: 'Maharashtra',
+    postalCode: '401107',
+    addressCountry: 'IN',
+  },
+  sameAs: ['https://www.linkedin.com/company/brainhunter-recruiting/'],
+})
+assert.ok(fs.existsSync(new URL('../dist/assets/brainhunter-logo.png', import.meta.url)), 'Structured-data logo missing')
+assert.deepEqual(homepage.find((node) => node['@id'] === websiteId), {
+  '@type': 'WebSite',
+  '@id': websiteId,
+  name: 'Brainhunter',
+  url: schemaOrigin + '/',
+  publisher: { '@id': organizationId },
+})
+for (const file of [
+  ...SEO_ROUTES.filter(({ robots }) => robots?.includes('noindex')).map(({ file }) => file),
+  '404.html', '__bh-error-document.html',
+]) {
+  assert.doesNotMatch(read('dist/' + file), /application\/ld\+json/i, 'Unexpected schema on excluded page: ' + file)
+}
+console.log('PASS: exactly one valid JSON-LD graph on all 9 indexable pages, approved organization and six services, canonical references, no schema on blog or error documents.')
